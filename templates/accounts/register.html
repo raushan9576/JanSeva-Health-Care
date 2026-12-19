@@ -1,0 +1,15 @@
+{% extends "accounts/auth_shell.html" %}
+{% block title %}Create patient account | Jan Seva Health Care{% endblock %}
+{% block account_title %}A simpler way to stay connected.{% endblock %}
+{% block account_intro %}Create a patient login to access your profile. Your account is activated by email before you can sign in.{% endblock %}
+{% block account_icon %}bi-person-plus{% endblock %}
+{% block card_title %}Create patient account{% endblock %}
+{% block account_content %}
+<form method="post" class="account-form" novalidate>
+  {% csrf_token %}
+  {% include "accounts/_form_fields.html" with form=form %}
+  <button class="account-submit" type="submit">Create account <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></button>
+  <p class="account-privacy"><i class="bi bi-shield-lock me-1" aria-hidden="true"></i>We use your email for activation and password recovery. Do not enter medical history here.</p>
+</form>
+<div class="account-switch">Already registered? <a href="{% url 'accounts:login' %}">Sign in</a></div>
+{% endblock %}

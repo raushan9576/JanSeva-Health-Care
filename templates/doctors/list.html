@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Doctors | Jan Seva Health Care{% endblock %}
+{% block extra_head %}<link href="{% static 'css/catalog.css' %}?v=portrait-fit-20261217" rel="stylesheet">{% endblock %}
+{% block content %}
+<section class="catalog-hero">
+  <div class="container">
+    <span class="section-kicker">DOCTOR DIRECTORY</span>
+    <h1 class="section-title">Meet our <em>doctors.</em></h1>
+    <p>Review doctor profiles, qualifications, specialties, experience and fees. Appointment times are shown only after clinic staff configure availability.</p>
+  </div>
+</section>
+<section class="catalog-section">
+  <div class="container">
+    <form class="catalog-filter" method="get" action="{% url 'doctors' %}" role="search">
+      <div class="catalog-search">
+        <label for="doctor-search">Search doctors</label>
+        <input id="doctor-search" name="q" type="search" value="{{ search_query }}" placeholder="Name, qualification or specialty">
+      </div>
+      <div>
+        <label for="specialization-filter">Specialization</label>
+        <select id="specialization-filter" name="specialization">
+          <option value="">All specializations</option>
+          {% for specialization in specializations %}
+          <option value="{{ specialization }}" {% if specialization == selected_specialization %}selected{% endif %}>{{ specialization }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button class="button-primary" type="submit"><i class="bi bi-search me-2" aria-hidden="true"></i>Search</button>
+      {% if search_query or selected_specialization %}<a class="button-secondary" href="{% url 'doctors' %}">Clear</a>{% endif %}
+    </form>
+    {% if doctors %}
+    <div class="doctor-directory-grid">
+      {% for doctor in doctors %}
+      <div>{% include "components/doctor_card.html" with doctor=doctor %}</div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="catalog-empty"><i class="bi bi-person-exclamation" aria-hidden="true"></i><h2>No doctor profiles found</h2><p>Try a different search or specialization. Profiles are managed by clinic staff.</p></div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

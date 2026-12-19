@@ -1,0 +1,48 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Appointment reports | Jan Seva Health Care</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{% static 'css/clinic-admin.css' %}" rel="stylesheet">
+</head>
+<body class="clinic-admin-body">
+  <div class="clinic-admin-layout">
+    {% include "dashboard/_admin_sidebar.html" %}
+    <main class="clinic-admin-main">
+      <header class="clinic-admin-topbar">
+        <div class="clinic-admin-breadcrumb"><a href="{% url 'clinic_admin:home' %}">Dashboard</a><i class="bi bi-chevron-right" aria-hidden="true"></i><strong>Appointment reports</strong></div>
+        <div class="clinic-admin-user"><span class="clinic-admin-avatar"><i class="bi bi-person-fill" aria-hidden="true"></i></span><span>{{ request.user.get_full_name|default:request.user.username }}</span></div>
+      </header>
+      <div class="clinic-admin-content">
+        <div class="clinic-admin-heading">
+          <div><span class="clinic-admin-eyebrow">REPORTS</span><h1>Appointment report</h1><p>Filter saved appointment requests and export a CSV summary.</p></div>
+        </div>
+        {% if messages %}<div class="clinic-admin-messages" role="status">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}
+        <section class="clinic-admin-panel clinic-report-panel">
+          <form method="get" class="clinic-report-form">
+            {% for field in form %}
+            <div class="clinic-report-field">
+              <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% for error in field.errors %}<span class="clinic-form-error">{{ error }}</span>{% endfor %}
+            </div>
+            {% endfor %}
+            {% if form.non_field_errors %}<div class="clinic-form-error">{% for error in form.non_field_errors %}{{ error }}{% endfor %}</div>{% endif %}
+            <div class="clinic-report-actions">
+              <button type="submit" class="clinic-admin-primary"><i class="bi bi-funnel" aria-hidden="true"></i> Apply filters</button>
+              <button type="submit" name="export" value="csv" class="clinic-admin-secondary"><i class="bi bi-filetype-csv" aria-hidden="true"></i> Export CSV</button>
+              <a href="{% url 'clinic_admin:reports' %}">Clear</a>
+            </div>
+          </form>
+          {% if not form.errors %}<p class="clinic-report-count">{{ result_count }} matching appointment{{ result_count|pluralize }}.</p>{% endif %}
+        </section>
+        <aside class="clinic-report-privacy"><i class="bi bi-shield-check" aria-hidden="true"></i><span>The export contains booking reference, schedule, doctor and status. It deliberately excludes patient names, phone numbers, email addresses and appointment reasons.</span></aside>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

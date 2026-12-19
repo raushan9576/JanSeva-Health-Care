@@ -1,0 +1,51 @@
+{% load static %}
+<footer class="site-footer">
+  <div class="container">
+    <div class="row g-4 footer-main">
+      <div class="col-lg-4">
+        <a class="footer-brand" href="{% url 'home' %}#home">
+          <img src="{% static 'images/janseva-logo.jpeg' %}" width="44" height="44" alt="Jan Seva Health Care logo">
+          <span>{{ clinic.name|default:"Jan Seva Health Care" }}<small>{{ clinic.name_hindi|default:"जन सेवा हेल्थ केयर" }}</small></span>
+        </a>
+        <p class="footer-about">Clinic hours: {{ clinic.hours|default:"7 AM – 7 PM" }}. Doctor-specific appointment times are shown only after clinic configuration.</p>
+        <div class="footer-social">
+          <span>Share this website</span>
+          <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri|urlencode }}" target="_blank" rel="noopener noreferrer" aria-label="Share this website on Facebook"><i class="bi bi-facebook" aria-hidden="true"></i></a>
+          <a href="https://wa.me/?text={{ request.build_absolute_uri|urlencode }}" target="_blank" rel="noopener noreferrer" aria-label="Share this website on WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i></a>
+          <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ request.build_absolute_uri|urlencode }}" target="_blank" rel="noopener noreferrer" aria-label="Share this website on LinkedIn"><i class="bi bi-linkedin" aria-hidden="true"></i></a>
+        </div>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h2 class="footer-heading">Explore</h2>
+        <ul class="footer-links">
+          <li><a href="{% url 'home' %}#about">About clinic</a></li>
+          <li><a href="{% url 'home' %}#doctors">Doctors</a></li>
+          <li><a href="{% url 'home' %}#services">Care categories</a></li>
+          <li><a href="{% url 'home' %}#timings">Clinic hours</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h2 class="footer-heading">Enquiries</h2>
+        <ul class="footer-links">
+          <li><a href="{% url 'services:lab_catalog' %}">Lab services catalogue</a></li>
+          <li><a href="{% url 'home' %}#lab-services">Lab enquiry</a></li>
+          <li><a href="{% url 'home' %}#medicine-enquiry">Medicine enquiry</a></li>
+          <li><a href="{% url 'home' %}#appointment">Appointment contact</a></li>
+          <li><a href="{% url 'home' %}#contact">Contact details</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-4">
+        <h2 class="footer-heading">Contact</h2>
+        <ul class="footer-contact-list">
+          {% if clinic.address %}<li><i class="bi bi-geo-alt" aria-hidden="true"></i><span>{{ clinic.address }}</span></li>{% endif %}
+          {% if clinic.phones %}<li><i class="bi bi-telephone" aria-hidden="true"></i><span>{% for phone in clinic.phones %}<a href="tel:{{ phone }}">{{ phone }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</span></li>{% endif %}
+          {% if clinic.email %}<li><i class="bi bi-envelope" aria-hidden="true"></i><a href="mailto:{{ clinic.email }}">{{ clinic.email }}</a></li>{% endif %}
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© {% now "Y" %} Jan Seva Health Care</span>
+      <span>Appointment requests require clinic confirmation.</span>
+    </div>
+  </div>
+</footer>

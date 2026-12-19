@@ -1,0 +1,126 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Clinic dashboard | Jan Seva Health Care</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{% static 'css/clinic-admin.css' %}" rel="stylesheet">
+</head>
+<body class="clinic-admin-body">
+  <div class="clinic-admin-layout">
+    {% include "dashboard/_admin_sidebar.html" %}
+    <main class="clinic-admin-main">
+      <header class="clinic-admin-topbar">
+        <div class="clinic-admin-breadcrumb"><span>Administration</span><i class="bi bi-chevron-right" aria-hidden="true"></i><strong>Dashboard</strong></div>
+        <div class="clinic-admin-user"><span class="clinic-admin-avatar"><i class="bi bi-person-fill" aria-hidden="true"></i></span><span>{{ request.user.get_full_name|default:request.user.username }}</span></div>
+      </header>
+      <div class="clinic-admin-content">
+        <div class="clinic-admin-heading">
+          <div><span class="clinic-admin-eyebrow">CLINIC OPERATIONS</span><h1>Dashboard overview</h1><p>Operational summaries and management shortcuts. Patient details are only shown to staff with the corresponding permission.</p></div>
+        </div>
+
+        {% if stats %}
+        <section class="clinic-admin-stats" aria-label="Clinic analytics">
+          {% if permissions.patients %}
+          <article class="clinic-stat-card"><span class="clinic-stat-icon icon-patients"><i class="bi bi-people" aria-hidden="true"></i></span><span>Total patients</span><strong>{{ stats.total_patients }}</strong></article>
+          {% endif %}
+          {% if permissions.doctors %}
+          <article class="clinic-stat-card"><span class="clinic-stat-icon icon-doctors"><i class="bi bi-person-badge" aria-hidden="true"></i></span><span>Total doctors</span><strong>{{ stats.total_doctors }}</strong></article>
+          {% endif %}
+          {% if permissions.appointments %}
+          <article class="clinic-stat-card"><span class="clinic-stat-icon icon-appointments"><i class="bi bi-calendar2-week" aria-hidden="true"></i></span><span>Total appointments</span><strong>{{ stats.total_appointments }}</strong></article>
+          <article class="clinic-stat-card"><span class="clinic-stat-icon icon-pending"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span><span>Pending</span><strong>{{ stats.pending_appointments }}</strong></article>
+          <article class="clinic-stat-card"><span class="clinic-stat-icon icon-confirmed"><i class="bi bi-calendar2-check" aria-hidden="true"></i></span><span>Confirmed</span><strong>{{ stats.confirmed_appointments }}</strong></article>
+          <article class="clinic-stat-card"><span class="clinic-stat-icon icon-completed"><i class="bi bi-check2-circle" aria-hidden="true"></i></span><span>Completed</span><strong>{{ stats.completed_appointments }}</strong></article>
+          <article class="clinic-stat-card"><span class="clinic-stat-icon icon-cancelled"><i class="bi bi-calendar2-x" aria-hidden="true"></i></span><span>Cancelled</span><strong>{{ stats.cancelled_appointments }}</strong></article>
+          <article class="clinic-stat-card"><span class="clinic-stat-icon icon-today"><i class="bi bi-sun" aria-hidden="true"></i></span><span>Today's appointments</span><strong>{{ stats.today_appointments }}</strong></article>
+          {% endif %}
+          {% if permissions.notifications %}
+          <article class="clinic-stat-card"><span class="clinic-stat-icon icon-notifications"><i class="bi bi-bell" aria-hidden="true"></i></span><span>Unread notifications</span><strong>{{ unread_notifications }}</strong></article>
+          {% endif %}
+        </section>
+        {% else %}
+        <section class="clinic-admin-empty" role="status">
+          <i class="bi bi-shield-lock" aria-hidden="true"></i>
+          <div><h2>No analytics permissions assigned</h2><p>Ask an administrator to grant the specific view permissions needed for dashboard metrics and management modules.</p></div>
+        </section>
+        {% endif %}
+
+        <div class="clinic-admin-panels">
+          {% if permissions.appointments %}
+          <section class="clinic-admin-panel">
+            <div class="clinic-panel-heading"><div><span class="clinic-admin-eyebrow">SCHEDULE</span><h2>Today's appointments</h2></div><a href="{% url 'admin:appointments_appointment_changelist' %}">Manage all <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a></div>
+            {% if today_appointments %}
+            <div class="clinic-table-wrap">
+              <table class="clinic-admin-table">
+                <thead><tr><th>Time</th><th>Reference</th><th>Doctor</th>{% if can_view_patient_names %}<th>Patient</th>{% endif %}<th>Status</th></tr></thead>
+                <tbody>
+                  {% for appointment in today_appointments %}
+                  <tr>
+                    <td>{{ appointment.start_time|time:"g:i A" }}</td>
+                    <td><a href="{% url 'admin:appointments_appointment_change' appointment.pk %}">{{ appointment.reference }}</a></td>
+                    <td>{{ appointment.doctor.name }}</td>
+                    {% if can_view_patient_names %}<td>{{ appointment.patient.user.get_full_name|default:appointment.patient.user.username }}</td>{% endif %}
+                    <td><span class="clinic-status status-{{ appointment.status }}">{{ appointment.get_status_display }}</span></td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            {% else %}
+            <div class="clinic-panel-empty"><i class="bi bi-calendar2-check" aria-hidden="true"></i><span>No appointments are scheduled for today.</span></div>
+            {% endif %}
+          </section>
+          {% endif %}
+
+          {% if permissions.appointments %}
+          <section class="clinic-admin-panel">
+            <div class="clinic-panel-heading"><div><span class="clinic-admin-eyebrow">APPOINTMENTS</span><h2>Status distribution</h2></div><a href="{% url 'clinic_admin:reports' %}">Reports <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a></div>
+            {% if status_breakdown %}
+            <div class="clinic-chart" role="img" aria-label="Appointment counts grouped by status">
+              {% for item in status_breakdown %}
+              <div class="clinic-chart-row">
+                <div class="clinic-chart-label"><span>{{ item.label }}</span><strong>{{ item.total }}</strong></div>
+                <div class="clinic-chart-track"><span style="width: {{ item.percentage }}%"></span></div>
+              </div>
+              {% endfor %}
+            </div>
+            {% else %}
+            <div class="clinic-panel-empty"><i class="bi bi-bar-chart" aria-hidden="true"></i><span>No appointment statistics yet.</span></div>
+            {% endif %}
+          </section>
+          {% endif %}
+        </div>
+
+        {% if modules %}
+        <section class="clinic-admin-modules">
+          <div class="clinic-panel-heading"><div><span class="clinic-admin-eyebrow">MANAGEMENT</span><h2>Management modules</h2></div></div>
+          <div class="clinic-module-grid">
+            {% for module in modules %}
+            <a class="clinic-module-card" href="{{ module.url }}"><span><i class="bi bi-folder2-open" aria-hidden="true"></i></span><strong>{{ module.label }}</strong><i class="bi bi-arrow-up-right clinic-module-arrow" aria-hidden="true"></i></a>
+            {% endfor %}
+          </div>
+        </section>
+        {% endif %}
+
+        <section class="clinic-admin-panel clinic-activity-panel">
+          <div class="clinic-panel-heading"><div><span class="clinic-admin-eyebrow">AUDIT TRAIL</span><h2>Recent activity</h2></div></div>
+          {% if activity %}
+          <div class="clinic-activity-list">
+            {% for entry in activity %}
+            <article><span class="clinic-activity-icon"><i class="bi {% if entry.is_addition %}bi-plus-lg{% elif entry.is_deletion %}bi-trash{% else %}bi-pencil{% endif %}" aria-hidden="true"></i></span><div><strong>{{ entry.user.get_full_name|default:entry.user.username }}</strong><span>{% if entry.is_addition %}Added{% elif entry.is_deletion %}Deleted{% else %}Updated{% endif %} {{ entry.content_type.name }}</span></div><time datetime="{{ entry.action_time|date:'c' }}">{{ entry.action_time|date:"j M Y, g:i A" }}</time></article>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="clinic-panel-empty"><i class="bi bi-clock-history" aria-hidden="true"></i><span>No permitted admin activity has been recorded yet.</span></div>
+          {% endif %}
+        </section>
+        <p class="clinic-admin-footer-note">Review clinic information and staff permissions regularly.</p>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

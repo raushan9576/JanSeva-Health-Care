@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ service.name }} | Jan Seva Health Care{% endblock %}
+{% block extra_head %}<link href="{% static 'css/catalog.css' %}" rel="stylesheet">{% endblock %}
+{% block content %}
+<section class="catalog-section">
+  <div class="container">
+    <a class="catalog-back" href="{% url 'services' %}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>All services</a>
+    <article class="catalog-detail service-detail">
+      <div class="catalog-detail-image">
+        {% if service.image %}
+        <img src="{{ service.image.url }}" alt="{{ service.name }} service">
+        {% else %}
+        <div class="service-placeholder" role="img" aria-label="No service image has been supplied"><i class="bi bi-heart-pulse" aria-hidden="true"></i></div>
+        {% endif %}
+      </div>
+      <div class="catalog-detail-content">
+        <span class="section-kicker">MEDICAL SERVICE</span>
+        <h1>{{ service.name }}</h1>
+        {% if service.description %}<div class="catalog-description">{{ service.description|linebreaks }}</div>{% else %}<p>No service description has been supplied.</p>{% endif %}
+        <p class="catalog-fee">{% if service.estimated_fee != None %}Estimated fee: <strong>₹{{ service.estimated_fee }}</strong>{% else %}No fee has been supplied.{% endif %}</p>
+        <div class="catalog-subsection">
+          <h2>Related doctors</h2>
+          {% with related_doctors=service.doctors.all %}
+          {% if related_doctors %}
+          <div class="related-doctors">
+            {% for doctor in related_doctors %}
+            <a href="{% url 'doctor_detail' doctor.slug %}">
+              <span class="related-doctor-avatar"><i class="bi bi-person-badge" aria-hidden="true"></i></span>
+              <span><strong>{{ doctor.name }}</strong><small>{{ doctor.specialization|default:"Doctor profile" }}</small></span>
+              <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+            </a>
+            {% endfor %}
+          </div>
+          {% else %}<p>No active doctors are linked to this service in the database.</p>{% endif %}
+          {% endwith %}
+        </div>
+        <p class="catalog-disclaimer"><i class="bi bi-exclamation-circle me-2" aria-hidden="true"></i>Please confirm current clinical services, fees, and availability with the clinic.</p>
+      </div>
+    </article>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "accounts/auth_shell.html" %}
+{% block title %}Activation link unavailable | Jan Seva Health Care{% endblock %}
+{% block account_title %}One more step to get started.{% endblock %}
+{% block account_intro %}Account activation links are private and time-limited.{% endblock %}
+{% block account_icon %}bi-link-45deg{% endblock %}
+{% block card_title %}Link unavailable{% endblock %}
+{% block account_content %}
+<div class="account-result" role="status">
+  <span class="result-icon result-warning"><i class="bi bi-exclamation-circle" aria-hidden="true"></i></span>
+  <p>This activation link is invalid, expired, or has already been used.</p>
+  <a class="account-submit account-submit-link" href="{% url 'accounts:register' %}">Return to registration</a>
+</div>
+{% endblock %}

@@ -1,0 +1,748 @@
+:root {
+  color-scheme: light;
+  font-family: "DM Sans", "Segoe UI", sans-serif;
+  color: #233d31;
+  background: #f3f7f4;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+
+body.clinic-admin-body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: #f3f7f4;
+}
+
+.clinic-admin-layout {
+  display: grid;
+  min-height: 100vh;
+  grid-template-columns: 248px minmax(0, 1fr);
+}
+
+.clinic-admin-sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  height: 100vh;
+  flex-direction: column;
+  padding: 21px 14px 14px;
+  overflow-y: auto;
+  color: #d7e8dd;
+  background: #124a38;
+}
+
+.clinic-admin-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 9px 22px;
+  color: #fff;
+  text-decoration: none;
+}
+
+.clinic-admin-brand-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  color: #124a38;
+  background: #daf0df;
+  border-radius: 12px;
+  font-size: 1.1rem;
+}
+
+.clinic-admin-brand strong,
+.clinic-admin-brand small {
+  display: block;
+}
+
+.clinic-admin-brand strong {
+  font: 800 1rem Manrope, "Segoe UI", sans-serif;
+}
+
+.clinic-admin-brand small {
+  margin-top: 3px;
+  color: #9dc4ad;
+  font-size: .56rem;
+  font-weight: 800;
+  letter-spacing: .14em;
+}
+
+.clinic-admin-nav {
+  display: grid;
+  gap: 4px;
+  padding-top: 15px;
+  border-top: 1px solid rgba(226, 244, 232, .13);
+}
+
+.clinic-admin-nav a,
+.clinic-admin-sidebar-footer a,
+.clinic-admin-sidebar-footer button {
+  display: flex;
+  min-height: 41px;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 10px;
+  color: #c4d9cb;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
+  font-size: .76rem;
+  font-weight: 650;
+  text-align: left;
+  text-decoration: none;
+  transition: color .15s ease, background .15s ease;
+}
+
+.clinic-admin-nav a i,
+.clinic-admin-sidebar-footer a i,
+.clinic-admin-sidebar-footer button i {
+  width: 18px;
+  color: #9fc2ab;
+  font-size: .95rem;
+  text-align: center;
+}
+
+.clinic-admin-nav a:hover,
+.clinic-admin-sidebar-footer a:hover,
+.clinic-admin-sidebar-footer button:hover {
+  color: white;
+  background: rgba(233, 248, 238, .1);
+}
+
+.clinic-admin-nav a.is-active {
+  color: #fff;
+  background: #1d684d;
+  font-weight: 800;
+}
+
+.clinic-admin-nav a.is-active i {
+  color: #d1efdb;
+}
+
+.clinic-admin-sidebar-footer {
+  display: grid;
+  gap: 3px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid rgba(226, 244, 232, .13);
+}
+
+.clinic-admin-sidebar-footer button {
+  width: 100%;
+  cursor: pointer;
+}
+
+.clinic-admin-main {
+  min-width: 0;
+}
+
+.clinic-admin-topbar {
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 12px clamp(18px, 3vw, 42px);
+  background: #fff;
+  border-bottom: 1px solid #e5ece7;
+}
+
+.clinic-admin-breadcrumb,
+.clinic-admin-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #809087;
+  font-size: .72rem;
+}
+
+.clinic-admin-breadcrumb i {
+  color: #adb8b1;
+  font-size: .6rem;
+}
+
+.clinic-admin-breadcrumb a {
+  color: #6d7f74;
+  text-decoration: none;
+}
+
+.clinic-admin-breadcrumb strong {
+  color: #304c3e;
+}
+
+.clinic-admin-user {
+  color: #455e50;
+  font-weight: 750;
+}
+
+.clinic-admin-avatar {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  color: #147551;
+  background: #eaf5ee;
+  border-radius: 50%;
+}
+
+.clinic-admin-content {
+  width: min(100%, 1500px);
+  margin: 0 auto;
+  padding: 28px clamp(18px, 3vw, 42px) 40px;
+}
+
+.clinic-admin-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 21px;
+}
+
+.clinic-admin-eyebrow {
+  color: #18805a;
+  font-size: .61rem;
+  font-weight: 850;
+  letter-spacing: .12em;
+}
+
+.clinic-admin-heading h1 {
+  margin: 7px 0 5px;
+  color: #203f32;
+  font: 800 clamp(1.7rem, 3vw, 2.4rem)/1.2 Manrope, "Segoe UI", sans-serif;
+  letter-spacing: -.045em;
+}
+
+.clinic-admin-heading p {
+  max-width: 690px;
+  margin: 0;
+  color: #718078;
+  font-size: .78rem;
+  line-height: 1.6;
+}
+
+.clinic-admin-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.clinic-stat-card {
+  display: grid;
+  min-height: 93px;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+  column-gap: 12px;
+  padding: 14px;
+  background: #fff;
+  border: 1px solid #e3ebe5;
+  border-radius: 12px;
+  box-shadow: 0 5px 16px rgba(24, 67, 45, .035);
+}
+
+.clinic-stat-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  grid-row: span 2;
+  place-items: center;
+  color: #176f4e;
+  background: #eaf5ee;
+  border-radius: 11px;
+  font-size: 1.05rem;
+}
+
+.icon-doctors { color: #4967a0; background: #edf1fc; }
+.icon-appointments { color: #61529c; background: #f0edff; }
+.icon-pending { color: #896a22; background: #fff5da; }
+.icon-confirmed { color: #16704c; background: #e7f5eb; }
+.icon-completed { color: #2b7189; background: #e7f4f8; }
+.icon-cancelled { color: #a44a43; background: #fbecea; }
+.icon-today { color: #aa6634; background: #fff0e4; }
+.icon-notifications { color: #8b5a91; background: #f7ecf8; }
+
+.clinic-stat-card > span:not(.clinic-stat-icon) {
+  overflow: hidden;
+  color: #718078;
+  font-size: .68rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.clinic-stat-card strong {
+  margin-top: 2px;
+  color: #244638;
+  font: 800 1.34rem Manrope, "Segoe UI", sans-serif;
+}
+
+.clinic-admin-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(285px, .85fr);
+  gap: 14px;
+  margin-top: 15px;
+}
+
+.clinic-admin-panel,
+.clinic-admin-modules {
+  min-width: 0;
+  padding: 18px;
+  background: #fff;
+  border: 1px solid #e3ebe5;
+  border-radius: 13px;
+  box-shadow: 0 5px 16px rgba(24, 67, 45, .035);
+}
+
+.clinic-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.clinic-panel-heading h2 {
+  margin: 4px 0 0;
+  color: #294638;
+  font: 800 1rem Manrope, "Segoe UI", sans-serif;
+}
+
+.clinic-panel-heading > a {
+  color: #147551;
+  font-size: .67rem;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.clinic-panel-heading > a:hover {
+  text-decoration: underline;
+}
+
+.clinic-table-wrap {
+  overflow-x: auto;
+}
+
+.clinic-admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+}
+
+.clinic-admin-table th {
+  padding: 9px 10px;
+  color: #89968f;
+  border-bottom: 1px solid #e9efeb;
+  font-size: .6rem;
+  font-weight: 800;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.clinic-admin-table td {
+  padding: 11px 10px;
+  color: #4b6255;
+  border-bottom: 1px solid #eff3f0;
+  font-size: .68rem;
+}
+
+.clinic-admin-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.clinic-admin-table td a {
+  color: #147551;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.clinic-status {
+  display: inline-flex;
+  padding: 5px 8px;
+  color: #596c60;
+  background: #eff3f0;
+  border-radius: 20px;
+  font-size: .6rem;
+  font-weight: 800;
+}
+
+.status-pending { color: #735b1d; background: #fff4cf; }
+.status-confirmed { color: #1d6845; background: #e2f5e9; }
+.status-completed { color: #285d78; background: #e2f1f8; }
+.status-cancelled,
+.status-rejected { color: #8d3935; background: #fbe8e6; }
+
+.clinic-chart {
+  display: grid;
+  gap: 15px;
+  padding: 4px 0;
+}
+
+.clinic-chart-row {
+  display: grid;
+  gap: 6px;
+}
+
+.clinic-chart-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: #687970;
+  font-size: .68rem;
+}
+
+.clinic-chart-label strong {
+  color: #344f41;
+}
+
+.clinic-chart-track {
+  height: 8px;
+  overflow: hidden;
+  background: #edf2ee;
+  border-radius: 8px;
+}
+
+.clinic-chart-track span {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  background: linear-gradient(90deg, #21855d, #79bd8b);
+  border-radius: inherit;
+}
+
+.clinic-panel-empty,
+.clinic-admin-empty {
+  display: flex;
+  min-height: 120px;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  color: #7a8980;
+  font-size: .73rem;
+  text-align: center;
+}
+
+.clinic-panel-empty i,
+.clinic-admin-empty > i {
+  color: #6a9c7d;
+  font-size: 1.35rem;
+}
+
+.clinic-admin-modules {
+  margin-top: 15px;
+}
+
+.clinic-module-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.clinic-module-card {
+  display: grid;
+  min-height: 73px;
+  grid-template-columns: 30px minmax(0, 1fr) 12px;
+  align-items: center;
+  gap: 8px;
+  padding: 11px;
+  color: #385446;
+  background: #fafcfb;
+  border: 1px solid #e7eee9;
+  border-radius: 9px;
+  text-decoration: none;
+  transition: border-color .15s ease, background .15s ease;
+}
+
+.clinic-module-card:hover {
+  color: #176f4e;
+  background: #f3faf5;
+  border-color: #9ac9aa;
+}
+
+.clinic-module-card > span {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  color: #16724f;
+  background: #e9f4ec;
+  border-radius: 8px;
+}
+
+.clinic-module-card strong {
+  font-size: .66rem;
+  line-height: 1.3;
+}
+
+.clinic-module-arrow {
+  color: #8b9b91;
+  font-size: .66rem;
+}
+
+.clinic-activity-panel {
+  margin-top: 15px;
+}
+
+.clinic-activity-list {
+  display: grid;
+}
+
+.clinic-activity-list article {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid #edf2ee;
+}
+
+.clinic-activity-icon {
+  display: grid;
+  width: 29px;
+  height: 29px;
+  flex: 0 0 auto;
+  place-items: center;
+  color: #21744f;
+  background: #edf7f0;
+  border-radius: 50%;
+  font-size: .75rem;
+}
+
+.clinic-activity-list article > div {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.clinic-activity-list strong {
+  color: #40594b;
+  font-size: .68rem;
+}
+
+.clinic-activity-list article > div span {
+  color: #7b8981;
+  font-size: .64rem;
+}
+
+.clinic-activity-list time {
+  margin-left: auto;
+  color: #87948c;
+  font-size: .61rem;
+  white-space: nowrap;
+}
+
+.clinic-admin-footer-note {
+  margin: 14px 0 0;
+  color: #8a7950;
+  font-size: .63rem;
+  text-align: right;
+}
+
+.clinic-admin-empty {
+  justify-content: flex-start;
+  min-height: 100px;
+  padding: 18px;
+  background: #fff;
+  border: 1px solid #e3ebe5;
+  border-radius: 12px;
+  text-align: left;
+}
+
+.clinic-admin-empty h2 {
+  margin: 0 0 4px;
+  color: #324c3e;
+  font-size: .87rem;
+}
+
+.clinic-admin-empty p {
+  margin: 0;
+  color: #748279;
+  font-size: .7rem;
+  line-height: 1.5;
+}
+
+.clinic-report-panel {
+  max-width: 900px;
+}
+
+.clinic-report-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 13px;
+}
+
+.clinic-report-field label {
+  display: block;
+  margin-bottom: 5px;
+  color: #576b5f;
+  font-size: .68rem;
+  font-weight: 800;
+}
+
+.clinic-report-field input,
+.clinic-report-field select {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  color: #314b3e;
+  background: #fff;
+  border: 1px solid #dce7df;
+  border-radius: 7px;
+  font: inherit;
+  font-size: .72rem;
+}
+
+.clinic-report-field input:focus,
+.clinic-report-field select:focus {
+  border-color: #70ad87;
+  outline: 0;
+  box-shadow: 0 0 0 .16rem rgba(20, 117, 81, .12);
+}
+
+.clinic-report-actions {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 9px;
+  padding-top: 5px;
+}
+
+.clinic-admin-primary,
+.clinic-admin-secondary {
+  display: inline-flex;
+  min-height: 39px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border: 1px solid #147551;
+  border-radius: 8px;
+  font: inherit;
+  font-size: .71rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.clinic-admin-primary {
+  color: #fff;
+  background: #147551;
+}
+
+.clinic-admin-secondary {
+  color: #147551;
+  background: #fff;
+}
+
+.clinic-report-actions a {
+  margin-left: 4px;
+  color: #6d7d73;
+  font-size: .7rem;
+  text-decoration: none;
+}
+
+.clinic-form-error {
+  grid-column: 1 / -1;
+  color: #a13d39;
+  font-size: .68rem;
+}
+
+.clinic-report-count {
+  margin: 18px 0 0;
+  padding-top: 12px;
+  color: #687970;
+  border-top: 1px solid #edf2ee;
+  font-size: .73rem;
+}
+
+.clinic-report-privacy {
+  display: flex;
+  max-width: 900px;
+  gap: 9px;
+  margin-top: 14px;
+  padding: 13px;
+  color: #52695b;
+  background: #edf7f0;
+  border: 1px solid #d6e9db;
+  border-radius: 9px;
+  font-size: .69rem;
+  line-height: 1.5;
+}
+
+.clinic-report-privacy i {
+  flex: 0 0 auto;
+  color: #16724f;
+}
+
+.clinic-admin-messages p {
+  padding: 10px 12px;
+  color: #735b1d;
+  background: #fff4cf;
+  border-radius: 8px;
+  font-size: .73rem;
+}
+
+@media (max-width: 1100px) {
+  .clinic-admin-layout { grid-template-columns: 220px minmax(0, 1fr); }
+  .clinic-admin-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .clinic-module-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .clinic-admin-panels { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 760px) {
+  .clinic-admin-layout { grid-template-columns: 1fr; }
+  .clinic-admin-sidebar {
+    position: sticky;
+    z-index: 5;
+    height: auto;
+    padding: 9px 12px;
+  }
+  .clinic-admin-brand { padding: 0 4px 9px; }
+  .clinic-admin-brand-icon { width: 33px; height: 33px; }
+  .clinic-admin-nav {
+    display: flex;
+    overflow-x: auto;
+    gap: 4px;
+    padding: 8px 0 1px;
+  }
+  .clinic-admin-nav a {
+    min-width: max-content;
+    min-height: 35px;
+    padding: 7px 9px;
+    font-size: .68rem;
+  }
+  .clinic-admin-sidebar-footer { display: none; }
+  .clinic-admin-topbar { min-height: 53px; padding: 8px 16px; }
+  .clinic-admin-content { padding: 22px 16px 30px; }
+  .clinic-admin-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .clinic-admin-heading { align-items: flex-start; flex-direction: column; }
+  .clinic-module-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 480px) {
+  .clinic-admin-user > span:last-child { display: none; }
+  .clinic-admin-stats { gap: 8px; }
+  .clinic-stat-card {
+    min-height: 82px;
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 8px;
+    padding: 10px;
+  }
+  .clinic-stat-icon { width: 34px; height: 34px; font-size: .9rem; }
+  .clinic-stat-card > span:not(.clinic-stat-icon) { font-size: .61rem; }
+  .clinic-stat-card strong { font-size: 1.16rem; }
+  .clinic-admin-panel,
+  .clinic-admin-modules { padding: 14px; }
+  .clinic-report-form { grid-template-columns: 1fr; }
+  .clinic-report-actions { flex-wrap: wrap; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clinic-admin-nav a,
+  .clinic-module-card { transition: none; }
+}

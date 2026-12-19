@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Book an appointment | Jan Seva Health Care{% endblock %}
+{% block extra_head %}
+<link href="{% static 'css/appointments.css' %}" rel="stylesheet">
+<script src="{% static 'js/appointment-booking.js' %}?v=2" defer></script>
+{% endblock %}
+{% block content %}
+<section class="appointment-page">
+  <div class="container appointment-container">
+    <div class="appointment-page-heading">
+      <span class="section-kicker">PATIENT PORTAL</span>
+      <h1>Request an appointment</h1>
+      <p>Choose a doctor and date to see configured appointment slots. Clinic booking hours are {{ clinic_opening_time|time:"g A" }}–{{ clinic_closing_time|time:"g A" }}; a request is pending until the clinic confirms it.</p>
+    </div>
+    <div class="appointment-form-card">
+      <form method="post" data-appointment-booking data-slots-url="{% url 'appointments:available_slots' %}">
+        {% csrf_token %}
+        {{ form.doctor_fees|json_script:"doctor-fees" }}
+        {% if form.non_field_errors %}
+        <div class="form-alert" role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <p class="appointment-fee" id="consultation-fee" aria-live="polite">
+          Consultation Fee:
+          {% if form.selected_doctor and form.selected_doctor.consultation_fee != None %}
+            ₹{{ form.selected_doctor.consultation_fee|floatformat:0 }}
+          {% else %}
+            Select a doctor to view the fee
+          {% endif %}
+        </p>
+        <div class="appointment-form-grid">
+          {% for field in form.visible_fields %}
+          <div class="appointment-field{% if field.name == 'reason' %} appointment-field-wide{% endif %}">
+            {{ field.label_tag }}
+            {{ field }}
+            {% if field.name == "start_time" %}
+            <p class="appointment-field-help" id="slot-status" aria-live="polite">Choose a doctor and date to load available slots.</p>
+            {% elif field.name == "reason" %}
+            <p class="appointment-field-help">Brief note only. Avoid sensitive medical details or emergency information.</p>
+            {% endif %}
+            {% for error in field.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+          </div>
+          {% endfor %}
+        </div>
+        <div class="appointment-form-actions">
+          <button class="button-primary" type="submit"><i class="bi bi-calendar-check me-2" aria-hidden="true"></i>Save appointment request</button>
+          <a class="button-secondary" href="{% url 'appointments:history' %}">My appointments</a>
+        </div>
+      </form>
+    </div>
+    <p class="appointment-disclaimer"><i class="bi bi-info-circle me-2" aria-hidden="true"></i>Only configured doctor slots are bookable. A saved request receives a reference and remains pending until clinic staff update its status.</p>
+  </div>
+</section>
+{% endblock %}

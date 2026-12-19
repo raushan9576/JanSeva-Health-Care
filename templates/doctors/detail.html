@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ doctor.name }} | Jan Seva Health Care{% endblock %}
+{% block extra_head %}<link href="{% static 'css/catalog.css' %}?v=portrait-fit-20261217" rel="stylesheet">{% endblock %}
+{% block content %}
+<section class="catalog-section">
+  <div class="container">
+    <a class="catalog-back" href="{% url 'doctors' %}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>All doctors</a>
+    <article class="catalog-detail">
+      <div class="catalog-detail-image doctor-detail-image">
+        {% if doctor.image %}
+        <img src="{{ doctor.image.url }}" alt="Stock portrait of a medical professional" loading="lazy" width="360" height="450">
+        {% else %}
+        <div class="doctor-placeholder" role="img" aria-label="Photograph not supplied for {{ doctor.name }}"><i class="bi bi-person-badge" aria-hidden="true"></i><span>Photo not supplied</span></div>
+        {% endif %}
+      </div>
+      <div class="catalog-detail-content">
+        <span class="section-kicker">DOCTOR PROFILE</span>
+        <h1>{{ doctor.name }}</h1>
+        <dl class="catalog-facts">
+          <div><dt>Qualifications</dt><dd>{{ doctor.qualifications|default:"Not provided" }}</dd></div>
+          {% if doctor.designation %}<div><dt>Designation</dt><dd>{{ doctor.designation }}</dd></div>{% endif %}
+          <div><dt>Specialization</dt><dd>{{ doctor.specialization|default:"Not provided" }}</dd></div>
+          <div><dt>Experience</dt><dd>{% if doctor.experience_years != None %}{{ doctor.experience_years }} year{% if doctor.experience_years != 1 %}s{% endif %}{% else %}Not provided{% endif %}</dd></div>
+          <div><dt>Consultation Fee</dt><dd>{% if doctor.consultation_fee != None %}₹{{ doctor.consultation_fee|floatformat:0 }}{% else %}Not provided{% endif %}</dd></div>
+          {% if doctor.previous_hospital_experience %}<div><dt>Previous hospital experience</dt><dd>{{ doctor.previous_hospital_experience|linebreaksbr }}</dd></div>{% endif %}
+        </dl>
+        <a class="button-primary d-inline-flex mt-3" href="{% url 'appointments:book' %}?doctor={{ doctor.pk }}">Book Appointment <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></a>
+        {% if doctor.bio %}<div class="catalog-description">{{ doctor.bio|linebreaks }}</div>{% endif %}
+        {% if doctor.procedures %}
+        <div class="catalog-subsection">
+          <h2>Procedures</h2>
+          <p>{{ doctor.procedures|linebreaksbr }}</p>
+        </div>
+        {% endif %}
+        <div class="catalog-subsection">
+          <h2>Appointment availability</h2>
+          {% with schedules=doctor.schedules.all %}
+          {% if schedules %}
+          <ul class="availability-list">
+            {% for schedule in schedules %}
+            <li><span>{{ schedule.get_weekday_display }}</span><strong>{{ schedule.start_time|time:"g:i A" }}–{{ schedule.end_time|time:"g:i A" }}</strong></li>
+            {% endfor %}
+          </ul>
+          <p class="availability-note">These are configured working hours, not guaranteed appointment slots. Submit a request for clinic confirmation.</p>
+          {% else %}<p>Doctor-specific appointment times are not configured yet. The clinic booking window is {{ clinic.hours }}; actual slots will appear here after configuration.</p>{% endif %}
+          {% endwith %}
+        </div>
+        <div class="catalog-subsection">
+          <h2>Related medical services</h2>
+          {% with related_services=doctor.services.all %}
+          {% if related_services %}
+          <div class="catalog-tags">
+            {% for service in related_services %}<span>{{ service.name }}</span>{% endfor %}
+          </div>
+          {% else %}<p>No services are linked to this doctor profile.</p>{% endif %}
+          {% endwith %}
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Patient dashboard | Jan Seva Health Care{% endblock %}
+{% block extra_head %}<link href="{% static 'css/patient-dashboard.css' %}" rel="stylesheet"><link href="{% static 'css/appointments.css' %}" rel="stylesheet">{% endblock %}
+{% block content %}
+<section class="patient-portal-page">
+  <div class="container patient-portal-container">
+    <div class="patient-portal-layout">
+      {% include "components/patient_sidebar.html" %}
+      <main class="patient-portal-main">
+        <header class="portal-welcome">
+          <div>
+            <span class="portal-eyebrow">PATIENT PORTAL</span>
+            <h1>Welcome, {{ request.user.first_name|default:request.user.username }}</h1>
+            <p>Your appointment requests and account updates, together in one place.</p>
+          </div>
+          <a class="portal-primary-button" href="{% url 'appointments:book' %}">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Book appointment
+          </a>
+        </header>
+
+        <section class="portal-stat-grid" aria-label="Appointment summary">
+          <a class="portal-stat-card" href="{% url 'appointments:history' %}">
+            <span class="portal-stat-icon"><i class="bi bi-calendar2-week" aria-hidden="true"></i></span>
+            <span class="portal-stat-label">Total appointments</span>
+            <strong>{{ total_appointments }}</strong>
+          </a>
+          <a class="portal-stat-card" href="{% url 'appointments:history' %}?status=pending">
+            <span class="portal-stat-icon stat-icon-pending"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span>
+            <span class="portal-stat-label">Pending requests</span>
+            <strong>{{ pending_count }}</strong>
+          </a>
+          <a class="portal-stat-card" href="{% url 'appointments:history' %}?status=completed">
+            <span class="portal-stat-icon stat-icon-completed"><i class="bi bi-check2-circle" aria-hidden="true"></i></span>
+            <span class="portal-stat-label">Completed</span>
+            <strong>{{ completed_count }}</strong>
+          </a>
+          <a class="portal-stat-card" href="{% url 'appointments:history' %}">
+            <span class="portal-stat-icon stat-icon-upcoming"><i class="bi bi-calendar2-heart" aria-hidden="true"></i></span>
+            <span class="portal-stat-label">Upcoming</span>
+            <strong>{{ upcoming_count }}</strong>
+          </a>
+        </section>
+
+        <div class="portal-content-grid">
+          <section class="portal-panel">
+            <div class="portal-panel-heading">
+              <div><span class="portal-panel-kicker">YOUR SCHEDULE</span><h2>Upcoming appointments</h2></div>
+              <a href="{% url 'appointments:history' %}">View all</a>
+            </div>
+            {% if upcoming_appointments %}
+            <div class="portal-upcoming-list">
+              {% for appointment in upcoming_appointments %}
+              <article class="portal-upcoming-item">
+                <div class="portal-date-tile">
+                  <strong>{{ appointment.appointment_date|date:"d" }}</strong>
+                  <span>{{ appointment.appointment_date|date:"M" }}</span>
+                </div>
+                <div class="portal-upcoming-copy">
+                  <a href="{% url 'appointments:detail' appointment.pk %}">{{ appointment.doctor.name }}</a>
+                  <span>{{ appointment.appointment_date|date:"l" }} · {{ appointment.start_time|time:"g:i A" }}</span>
+                </div>
+                <span class="appointment-status status-{{ appointment.status }}">{{ appointment.get_status_display }}</span>
+              </article>
+              {% endfor %}
+            </div>
+            {% else %}
+            <div class="portal-inline-empty">
+              <i class="bi bi-calendar2-plus" aria-hidden="true"></i>
+              <p>No upcoming appointments.</p>
+              <a href="{% url 'appointments:book' %}">Request a time</a>
+            </div>
+            {% endif %}
+          </section>
+
+          <section class="portal-panel portal-profile-panel">
+            <div class="portal-panel-heading">
+              <div><span class="portal-panel-kicker">ACCOUNT SUMMARY</span><h2>Your profile</h2></div>
+              <a href="{% url 'accounts:profile_edit' %}">Edit</a>
+            </div>
+            <div class="portal-profile-identity">
+              {% if patient_profile.photo %}
+              <img src="{{ patient_profile.photo.url }}" alt="" class="portal-profile-avatar">
+              {% else %}
+              <span class="portal-profile-avatar portal-profile-avatar-placeholder" aria-hidden="true"><i class="bi bi-person"></i></span>
+              {% endif %}
+              <div><strong>{{ request.user.get_full_name|default:request.user.username }}</strong><span>{{ request.user.email }}</span></div>
+            </div>
+            <dl class="portal-profile-facts">
+              <div><dt>Mobile</dt><dd>{{ patient_profile.phone|default:"Not provided" }}</dd></div>
+              <div><dt>Date of birth</dt><dd>{{ patient_profile.date_of_birth|date:"j M Y"|default:"Not provided" }}</dd></div>
+            </dl>
+            <a class="portal-text-link" href="{% url 'accounts:password_change' %}"><i class="bi bi-shield-lock" aria-hidden="true"></i> Change password</a>
+          </section>
+        </div>
+
+        <div class="portal-content-grid portal-lower-grid">
+          <section class="portal-panel">
+            <div class="portal-panel-heading">
+              <div><span class="portal-panel-kicker">RECENT UPDATES</span><h2>Recent activity</h2></div>
+              <a href="{% url 'appointments:history' %}">Appointments</a>
+            </div>
+            {% if recent_activity %}
+            <ul class="portal-activity-list">
+              {% for appointment in recent_activity %}
+              <li>
+                <span class="portal-activity-dot status-dot-{{ appointment.status }}" aria-hidden="true"></span>
+                <div><a href="{% url 'appointments:detail' appointment.pk %}">{{ appointment.get_status_display }} · {{ appointment.doctor.name }}</a><time datetime="{{ appointment.updated_at|date:'c' }}">{{ appointment.updated_at|date:"j M Y, g:i A" }}</time></div>
+              </li>
+              {% endfor %}
+            </ul>
+            {% else %}
+            <div class="portal-inline-empty"><i class="bi bi-activity" aria-hidden="true"></i><p>Your appointment activity will appear here.</p></div>
+            {% endif %}
+          </section>
+
+          <section class="portal-panel">
+            <div class="portal-panel-heading">
+              <div><span class="portal-panel-kicker">ACCOUNT UPDATES</span><h2>Notifications</h2></div>
+              <a href="{% url 'accounts:notifications' %}">View all{% if unread_notification_count %} ({{ unread_notification_count }}){% endif %}</a>
+            </div>
+            {% if recent_notifications %}
+            <ul class="portal-notification-preview">
+              {% for notification in recent_notifications %}
+              <li class="{% if not notification.is_read %}is-unread{% endif %}">
+                <div><strong>{{ notification.title }}</strong><p>{{ notification.message }}</p><time datetime="{{ notification.created_at|date:'c' }}">{{ notification.created_at|date:"j M, g:i A" }}</time></div>
+                {% if not notification.is_read %}
+                <form method="post" action="{% url 'accounts:notification_read' notification.pk %}">
+                  {% csrf_token %}<button type="submit" aria-label="Mark {{ notification.title }} as read" title="Mark as read"><i class="bi bi-check2" aria-hidden="true"></i></button>
+                </form>
+                {% endif %}
+              </li>
+              {% endfor %}
+            </ul>
+            {% else %}
+            <div class="portal-inline-empty"><i class="bi bi-bell" aria-hidden="true"></i><p>No notifications yet.</p></div>
+            {% endif %}
+          </section>
+        </div>
+        <p class="portal-request-disclaimer"><i class="bi bi-info-circle" aria-hidden="true"></i> Appointment entries are requests and do not confirm a visit until clinic staff accept them.</p>
+      </main>
+    </div>
+  </div>
+</section>
+{% endblock %}

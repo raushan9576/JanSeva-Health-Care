@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Notifications | Jan Seva Health Care{% endblock %}
+{% block extra_head %}<link href="{% static 'css/patient-dashboard.css' %}" rel="stylesheet"><link href="{% static 'css/appointments.css' %}" rel="stylesheet">{% endblock %}
+{% block content %}
+<section class="patient-portal-page">
+  <div class="container patient-portal-container">
+    <div class="patient-portal-layout">
+      {% include "components/patient_sidebar.html" %}
+      <main class="patient-portal-main">
+        <header class="portal-page-heading">
+          <div>
+            <span class="portal-eyebrow">PATIENT PORTAL</span>
+            <h1>Notifications</h1>
+            <p>Updates associated with your account and appointment requests.</p>
+          </div>
+          {% if unread_notification_count %}
+          <form method="post" action="{% url 'accounts:notifications_read_all' %}">
+            {% csrf_token %}
+            <button type="submit" class="portal-secondary-button">Mark all as read</button>
+          </form>
+          {% endif %}
+        </header>
+        {% if notifications %}
+        <div class="portal-notification-list">
+          {% for notification in notifications %}
+          <article class="portal-notification {% if not notification.is_read %}is-unread{% endif %}">
+            <span class="portal-notification-icon" aria-hidden="true">
+              {% if notification.category == "appointment" %}<i class="bi bi-calendar2-check"></i>
+              {% elif notification.category == "account" %}<i class="bi bi-person-check"></i>
+              {% else %}<i class="bi bi-info-circle"></i>{% endif %}
+            </span>
+            <div class="portal-notification-copy">
+              <div class="portal-notification-title">
+                <h2>{{ notification.title }}</h2>
+                {% if not notification.is_read %}<span>New</span>{% endif %}
+              </div>
+              <p>{{ notification.message }}</p>
+              <time datetime="{{ notification.created_at|date:'c' }}">{{ notification.created_at|date:"j M Y, g:i A" }}</time>
+            </div>
+            {% if not notification.is_read %}
+            <form method="post" action="{% url 'accounts:notification_read' notification.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="portal-mark-read">Mark read</button>
+            </form>
+            {% endif %}
+          </article>
+          {% endfor %}
+        </div>
+        {% if notifications.has_other_pages %}
+        <nav class="portal-pagination" aria-label="Notification pages">
+          {% if notifications.has_previous %}<a href="?page={{ notifications.previous_page_number }}">Previous</a>{% endif %}
+          <span>Page {{ notifications.number }} of {{ notifications.paginator.num_pages }}</span>
+          {% if notifications.has_next %}<a href="?page={{ notifications.next_page_number }}">Next</a>{% endif %}
+        </nav>
+        {% endif %}
+        {% else %}
+        <div class="portal-empty-state">
+          <i class="bi bi-bell-slash" aria-hidden="true"></i>
+          <h2>You’re all caught up</h2>
+          <p>Account and appointment updates will appear here when available.</p>
+        </div>
+        {% endif %}
+      </main>
+    </div>
+  </div>
+</section>
+{% endblock %}

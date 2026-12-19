@@ -1,0 +1,38 @@
+<aside class="patient-sidebar" aria-label="Patient portal navigation">
+  <div class="patient-sidebar-profile">
+    {% if patient_profile.photo %}
+    <img src="{{ patient_profile.photo.url }}" alt="" class="patient-sidebar-avatar">
+    {% else %}
+    <span class="patient-sidebar-avatar patient-sidebar-avatar-placeholder" aria-hidden="true"><i class="bi bi-person"></i></span>
+    {% endif %}
+    <div>
+      <span class="patient-sidebar-caption">PATIENT PORTAL</span>
+      <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>
+    </div>
+  </div>
+  <nav class="patient-sidebar-links">
+    <a class="{% if active_portal_nav == 'dashboard' %}is-active{% endif %}" href="{% url 'accounts:profile' %}"{% if active_portal_nav == 'dashboard' %} aria-current="page"{% endif %}>
+      <i class="bi bi-grid-1x2" aria-hidden="true"></i><span>Dashboard</span>
+    </a>
+    <a class="{% if active_portal_nav == 'appointments' %}is-active{% endif %}" href="{% url 'appointments:history' %}"{% if active_portal_nav == 'appointments' %} aria-current="page"{% endif %}>
+      <i class="bi bi-calendar2-check" aria-hidden="true"></i><span>My appointments</span>
+    </a>
+    <a href="{% url 'appointments:book' %}">
+      <i class="bi bi-calendar2-plus" aria-hidden="true"></i><span>Book appointment</span>
+    </a>
+    <a class="{% if active_portal_nav == 'notifications' %}is-active{% endif %}" href="{% url 'accounts:notifications' %}"{% if active_portal_nav == 'notifications' %} aria-current="page"{% endif %}>
+      <i class="bi bi-bell" aria-hidden="true"></i><span>Notifications</span>
+      {% if unread_notification_count %}<span class="patient-sidebar-count">{{ unread_notification_count }}</span>{% endif %}
+    </a>
+    <a href="{% url 'accounts:profile_edit' %}">
+      <i class="bi bi-person-gear" aria-hidden="true"></i><span>Update profile</span>
+    </a>
+    <a href="{% url 'accounts:password_change' %}">
+      <i class="bi bi-shield-lock" aria-hidden="true"></i><span>Change password</span>
+    </a>
+  </nav>
+  <form method="post" action="{% url 'accounts:logout' %}" class="patient-sidebar-logout">
+    {% csrf_token %}
+    <button type="submit"><i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>Sign out</span></button>
+  </form>
+</aside>

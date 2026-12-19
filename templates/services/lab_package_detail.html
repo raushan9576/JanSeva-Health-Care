@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ package.name }} | Health Packages{% endblock %}
+{% block extra_head %}<link href="{% static 'css/lab-catalog.css' %}" rel="stylesheet">{% endblock %}
+{% block content %}
+<section class="lab-catalog-section">
+  <div class="container">
+    <a class="lab-back-link" href="{% url 'services:lab_catalog' %}#packages"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>All packages</a>
+    <article class="lab-detail-panel">
+      <div class="lab-detail-icon" aria-hidden="true"><i class="bi bi-clipboard2-pulse"></i></div>
+      <div class="lab-detail-content">
+        <span class="section-kicker">HEALTH CHECKUP PACKAGE</span>
+        <h1>{{ package.name }}</h1>
+        {% if package.is_verified %}
+        <dl class="lab-detail-facts">
+          {% if package.price != None %}<div><dt>Verified price</dt><dd>₹{{ package.price }}</dd></div>{% endif %}
+          <div><dt>Availability</dt><dd>{% if package.is_available %}Available{% else %}Not available{% endif %}</dd></div>
+        </dl>
+        {% else %}
+        <p class="lab-pending-notice"><i class="bi bi-shield-exclamation me-2" aria-hidden="true"></i>This package is an unverified draft. Price and availability are not published.</p>
+        {% endif %}
+        {% with included_tests=package.tests.all %}
+          {% if included_tests %}
+          <div class="lab-package-contents">
+            <h2>Included tests</h2>
+            <ul>
+              {% for included_test in included_tests %}
+              {% if included_test.is_active %}<li><span>{{ included_test.name }}</span><small>{{ included_test.source_code }}</small></li>{% endif %}
+              {% endfor %}
+            </ul>
+          </div>
+          {% else %}
+          <p>Included tests have not been listed in the source catalogue.</p>
+          {% endif %}
+        {% endwith %}
+        <div class="lab-detail-actions">
+          <a class="button-primary" href="{% url 'services:lab_catalog' %}?selected_item={{ package.name|urlencode }}#enquiry">Enquire about this package</a>
+          {% if whatsapp_number %}<a class="button-whatsapp" href="https://wa.me/{{ whatsapp_number }}?text={{ package.name|add:' package enquiry'|urlencode }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp me-2" aria-hidden="true"></i>Enquire on WhatsApp</a>{% endif %}
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+{% endblock %}

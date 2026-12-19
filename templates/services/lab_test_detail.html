@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ test.name }} | Diagnostic Lab Services{% endblock %}
+{% block extra_head %}<link href="{% static 'css/lab-catalog.css' %}" rel="stylesheet">{% endblock %}
+{% block content %}
+<section class="lab-catalog-section">
+  <div class="container">
+    <a class="lab-back-link" href="{% url 'services:lab_catalog' %}#tests"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>All tests</a>
+    <article class="lab-detail-panel">
+      <div class="lab-detail-icon" aria-hidden="true"><i class="bi bi-activity"></i></div>
+      <div class="lab-detail-content">
+        <span class="section-kicker">DIAGNOSTIC TEST</span>
+        <h1>{{ test.name }}</h1>
+        <dl class="lab-detail-facts">
+          <div><dt>Test code</dt><dd>{{ test.source_code }}</dd></div>
+          {% if test.department %}<div><dt>Department</dt><dd>{{ test.department.name }}</dd></div>{% endif %}
+          {% if test.is_verified %}
+            {% if test.price != None %}<div><dt>Verified price</dt><dd>₹{{ test.price }}</dd></div>{% endif %}
+            <div><dt>Availability</dt><dd>{% if test.is_available %}Available{% else %}Not available{% endif %}</dd></div>
+            {% if test.sample_type %}<div><dt>Sample type</dt><dd>{{ test.sample_type }}</dd></div>{% endif %}
+            {% if test.container %}<div><dt>Container</dt><dd>{{ test.container }}{% if test.color %} · {{ test.color }}{% endif %}</dd></div>{% endif %}
+            {% if test.method %}<div><dt>Method</dt><dd>{{ test.method }}</dd></div>{% endif %}
+            {% if test.report_delivery_days %}<div><dt>Report delivery</dt><dd>{{ test.report_delivery_days }}</dd></div>{% endif %}
+            {% if test.processing_days %}<div><dt>Processing time</dt><dd>{{ test.processing_days }}</dd></div>{% endif %}
+            {% if test.sample_remarks %}<div><dt>Sample notes</dt><dd>{{ test.sample_remarks }}</dd></div>{% endif %}
+            {% if test.in_out_house == "InHouse" %}<div><dt>Laboratory type</dt><dd>In-house</dd></div>{% elif test.in_out_house == "OutHouse" %}<div><dt>Laboratory type</dt><dd>Outsourced{% if test.outsourced_lab or test.test_centre %} · {{ test.outsourced_lab|default:test.test_centre }}{% endif %}</dd></div>{% endif %}
+          {% endif %}
+        </dl>
+        {% if not test.is_verified %}<p class="lab-pending-notice"><i class="bi bi-shield-exclamation me-2" aria-hidden="true"></i>This test is an unverified draft. Price, availability, sample instructions and turnaround times are not published.</p>{% endif %}
+        <div class="lab-detail-actions">
+          <a class="button-primary" href="{% url 'services:lab_catalog' %}?selected_item={{ test.name|add:' ('|add:test.source_code|add:')'|urlencode }}#enquiry">Enquire about this test</a>
+          {% if whatsapp_number %}<a class="button-whatsapp" href="https://wa.me/{{ whatsapp_number }}?text={{ test.name|add:' test enquiry'|urlencode }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp me-2" aria-hidden="true"></i>Enquire on WhatsApp</a>{% endif %}
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+{% endblock %}

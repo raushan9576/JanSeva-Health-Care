@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Appointment receipt {{ appointment.reference }} | Jan Seva Health Care</title>
+  <style>
+    :root { color-scheme: light; font-family: Arial, sans-serif; color: #233d31; }
+    body { margin: 0; padding: 32px 16px; background: #f5f9f6; }
+    main { max-width: 760px; margin: 0 auto; padding: 32px; background: #fff; border: 1px solid #dce8df; border-radius: 14px; }
+    header { display: flex; justify-content: space-between; gap: 20px; padding-bottom: 18px; border-bottom: 1px solid #e6eee8; }
+    h1 { margin: 8px 0; font-size: 1.5rem; overflow-wrap: anywhere; }
+    h2 { margin: 24px 0 6px; font-size: 1rem; }
+    .eyebrow { color: #147551; font-size: .72rem; font-weight: 700; letter-spacing: .08em; }
+    .status { align-self: flex-start; padding: 7px 11px; background: #edf5ef; border-radius: 20px; font-size: .8rem; font-weight: 700; }
+    dl { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    dt { color: #738178; font-size: .75rem; }
+    dd { margin: 4px 0 0; font-size: .9rem; overflow-wrap: anywhere; }
+    .notice { margin-top: 20px; padding: 13px; background: #fff8e6; border: 1px solid #efe1bb; border-radius: 8px; font-size: .83rem; line-height: 1.5; }
+    @media (max-width: 520px) { main { padding: 22px 17px; } dl { grid-template-columns: 1fr; } }
+    @media print { body { padding: 0; background: #fff; } main { border: 0; border-radius: 0; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <span class="eyebrow">JAN SEVA HEALTH CARE · जन सेवा हेल्थ केयर</span>
+        <h1>Appointment request receipt</h1>
+        <strong>{{ appointment.reference }}</strong>
+      </div>
+      <span class="status">{{ appointment.get_status_display }}</span>
+    </header>
+    <h2>Appointment details</h2>
+    <dl>
+      <div><dt>Patient</dt><dd>{{ request.user.get_full_name|default:request.user.username }}</dd></div>
+      <div><dt>Doctor</dt><dd>{{ appointment.doctor.name }}</dd></div>
+      {% if appointment.consultation_fee_at_booking != None %}<div><dt>Consultation Fee</dt><dd>₹{{ appointment.consultation_fee_at_booking|floatformat:0 }}</dd></div>{% endif %}
+      <div><dt>Date</dt><dd>{{ appointment.appointment_date|date:"l, j F Y" }}</dd></div>
+      <div><dt>Time</dt><dd>{{ appointment.start_time|time:"g:i A" }}</dd></div>
+      <div><dt>Service</dt><dd>{{ appointment.service.name|default:"Not specified" }}</dd></div>
+      <div><dt>Reason</dt><dd>{{ appointment.reason|default:"Not specified" }}</dd></div>
+      <div><dt>Request created</dt><dd>{{ appointment.created_at|date:"j M Y, g:i A" }}</dd></div>
+    </dl>
+    <p class="notice">This receipt confirms that an appointment request was saved. It is not proof of clinic confirmation. Contact the clinic using verified contact information before travelling.</p>
+  </main>
+</body>
+</html>

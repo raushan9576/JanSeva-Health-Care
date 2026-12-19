@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}My appointments | Jan Seva Health Care{% endblock %}
+{% block extra_head %}<link href="{% static 'css/appointments.css' %}" rel="stylesheet"><link href="{% static 'css/patient-dashboard.css' %}" rel="stylesheet">{% endblock %}
+{% block content %}
+<section class="patient-portal-page">
+  <div class="container patient-portal-container">
+    <div class="patient-portal-layout">
+      {% include "components/patient_sidebar.html" %}
+      <main class="patient-portal-main appointment-portal-main">
+        <div class="appointment-page-heading appointment-heading-row">
+          <div>
+            <span class="section-kicker">PATIENT PORTAL</span>
+            <h1>My appointments</h1>
+            <p>Review saved appointment requests and their latest status.</p>
+          </div>
+          <a class="button-primary" href="{% url 'appointments:book' %}"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Book an appointment</a>
+        </div>
+        <form method="get" class="appointment-filter-form" aria-label="Filter appointments">
+          <div class="filter-field">
+            <label for="{{ filter_form.query.id_for_label }}">Search appointments</label>
+            {{ filter_form.query }}
+            {% for error in filter_form.query.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+          </div>
+          <div class="filter-field">
+            <label for="{{ filter_form.status.id_for_label }}">Status</label>
+            {{ filter_form.status }}
+            {% for error in filter_form.status.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+          </div>
+          <div class="filter-field">
+            <label for="{{ filter_form.from_date.id_for_label }}">From</label>
+            {{ filter_form.from_date }}
+            {% for error in filter_form.from_date.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+          </div>
+          <div class="filter-field">
+            <label for="{{ filter_form.to_date.id_for_label }}">To</label>
+            {{ filter_form.to_date }}
+            {% for error in filter_form.to_date.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+          </div>
+          <div class="appointment-filter-actions">
+            <button type="submit" class="button-primary"><i class="bi bi-funnel me-2" aria-hidden="true"></i>Apply filters</button>
+            <a class="appointment-filter-reset" href="{% url 'appointments:history' %}">Clear</a>
+          </div>
+        </form>
+        {% if filter_form.non_field_errors %}
+        <div class="appointment-filter-error" role="alert">{% for error in filter_form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div>
+        {% endif %}
+        {% if appointments %}
+        <p class="appointment-result-count">{{ appointments.paginator.count }} appointment{{ appointments.paginator.count|pluralize }}</p>
+        <div class="appointment-list">
+          {% for appointment in appointments %}
+          <article class="appointment-card">
+            <div class="appointment-card-heading">
+              <div><span class="appointment-reference">Reference {{ appointment.reference }}</span><h2>{{ appointment.doctor.name }}</h2></div>
+              <span class="appointment-status status-{{ appointment.status }}">{{ appointment.get_status_display }}</span>
+            </div>
+            <dl class="appointment-summary">
+              <div><dt>Date</dt><dd>{{ appointment.appointment_date|date:"D, j M Y" }}</dd></div>
+              <div><dt>Time</dt><dd>{{ appointment.start_time|time:"g:i A" }}</dd></div>
+              <div><dt>Service</dt><dd>{{ appointment.service.name|default:"Not specified" }}</dd></div>
+            </dl>
+            <div class="appointment-card-actions">
+              <a href="{% url 'appointments:detail' appointment.pk %}">View status</a>
+              <a href="{% url 'appointments:receipt_download' appointment.pk %}">Download receipt</a>
+              {% if appointment.can_patient_cancel %}
+              <form method="post" action="{% url 'appointments:cancel' appointment.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="appointment-cancel-link">Cancel request</button>
+              </form>
+              {% endif %}
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+        {% if appointments.has_other_pages %}
+        <nav class="portal-pagination" aria-label="Appointment pages">
+          {% if appointments.has_previous %}<a href="?{% if filter_query_string %}{{ filter_query_string }}&amp;{% endif %}page={{ appointments.previous_page_number }}">Previous</a>{% endif %}
+          <span>Page {{ appointments.number }} of {{ appointments.paginator.num_pages }}</span>
+          {% if appointments.has_next %}<a href="?{% if filter_query_string %}{{ filter_query_string }}&amp;{% endif %}page={{ appointments.next_page_number }}">Next</a>{% endif %}
+        </nav>
+        {% endif %}
+        {% else %}
+        <div class="appointment-empty">
+          <i class="bi bi-calendar2-heart" aria-hidden="true"></i>
+          {% if filter_form.errors %}
+          <h2>Check your filters</h2>
+          <p>Correct the highlighted values to search appointments.</p>
+          {% else %}
+          <h2>No matching appointments</h2>
+          <p>Try changing your search or date filters, or request a new appointment.</p>
+          {% endif %}
+          <a class="button-primary" href="{% url 'appointments:book' %}">Book an appointment</a>
+        </div>
+        {% endif %}
+      </main>
+    </div>
+  </div>
+</section>
+{% endblock %}

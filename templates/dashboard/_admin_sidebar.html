@@ -1,0 +1,29 @@
+<aside class="clinic-admin-sidebar" aria-label="Clinic administration navigation">
+  <a class="clinic-admin-brand" href="{% url 'clinic_admin:home' %}">
+    <span class="clinic-admin-brand-icon"><i class="bi bi-heart-pulse" aria-hidden="true"></i></span>
+    <span><strong>Jan Seva</strong><small>CLINIC ADMIN</small></span>
+  </a>
+  <nav class="clinic-admin-nav">
+    <a class="{% if active_admin_nav == 'dashboard' %}is-active{% endif %}" href="{% url 'clinic_admin:home' %}"{% if active_admin_nav == 'dashboard' %} aria-current="page"{% endif %}>
+      <i class="bi bi-grid-1x2" aria-hidden="true"></i>Overview
+    </a>
+    {% if perms.accounts.view_patientprofile %}<a href="{% url 'admin:accounts_patientprofile_changelist' %}"><i class="bi bi-people" aria-hidden="true"></i>Patients</a>{% endif %}
+    {% if perms.doctors.view_doctor %}<a href="{% url 'admin:doctors_doctor_changelist' %}"><i class="bi bi-person-badge" aria-hidden="true"></i>Doctors</a>{% endif %}
+    {% if perms.doctors.view_doctorschedule %}<a href="{% url 'admin:doctors_doctorschedule_changelist' %}"><i class="bi bi-calendar-week" aria-hidden="true"></i>Schedules</a>{% endif %}
+    {% if perms.appointments.view_appointment %}<a href="{% url 'admin:appointments_appointment_changelist' %}"><i class="bi bi-calendar2-check" aria-hidden="true"></i>Appointments</a>{% endif %}
+    {% if perms.services.view_service %}<a href="{% url 'admin:services_service_changelist' %}"><i class="bi bi-grid" aria-hidden="true"></i>Services</a>{% endif %}
+    {% if perms.enquiries.view_labenquiry %}<a href="{% url 'admin:enquiries_labenquiry_changelist' %}"><i class="bi bi-eyedropper" aria-hidden="true"></i>Lab enquiries</a>{% endif %}
+    {% if perms.enquiries.view_medicineenquiry %}<a href="{% url 'admin:enquiries_medicineenquiry_changelist' %}"><i class="bi bi-capsule" aria-hidden="true"></i>Medicine enquiries</a>{% endif %}
+    {% if perms.dashboard.view_clinicsettings %}<a href="{% url 'admin:dashboard_clinicsettings_changelist' %}"><i class="bi bi-sliders" aria-hidden="true"></i>Clinic settings</a>{% endif %}
+    {% if perms.dashboard.view_websitecontent %}<a href="{% url 'admin:dashboard_websitecontent_changelist' %}"><i class="bi bi-window" aria-hidden="true"></i>Website content</a>{% endif %}
+    {% if perms.dashboard.view_notification %}<a href="{% url 'admin:dashboard_notification_changelist' %}"><i class="bi bi-bell" aria-hidden="true"></i>Notifications</a>{% endif %}
+    {% if perms.appointments.view_appointment %}<a class="{% if active_admin_nav == 'reports' %}is-active{% endif %}" href="{% url 'clinic_admin:reports' %}"{% if active_admin_nav == 'reports' %} aria-current="page"{% endif %}><i class="bi bi-file-earmark-bar-graph" aria-hidden="true"></i>Reports</a>{% endif %}
+  </nav>
+  <div class="clinic-admin-sidebar-footer">
+    <a href="{% url 'admin:index' %}"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>Open Django Admin</a>
+    <form method="post" action="{% url 'admin:logout' %}">
+      {% csrf_token %}
+      <button type="submit"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Sign out</button>
+    </form>
+  </div>
+</aside>

@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ clinic.name }} | {{ clinic.name_hindi }}{% endblock %}
+{% block extra_head %}<link href="{% static 'css/catalog.css' %}" rel="stylesheet">{% endblock %}
+{% block content %}
+<section class="hero-section" id="home">
+  <div class="container hero-inner">
+    <div class="row align-items-center g-4 g-lg-5">
+      <div class="col-lg-7">
+        <div class="eyebrow"><span class="eyebrow-line"></span> जन सेवा हेल्थ केयर</div>
+        <h1>{{ clinic.name }}<br><span>{{ clinic.name_hindi }}</span></h1>
+        <p class="hero-copy">Meet our doctors, review their qualifications and request an appointment. Clinic operating hours are {{ clinic.hours }}.</p>
+        <div class="d-flex flex-wrap gap-3 mt-4">
+          <a class="button-primary" href="{% url 'appointments:book' %}">Book appointment <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></a>
+          <a class="button-secondary" href="#services"><i class="bi bi-grid me-2" aria-hidden="true"></i> Explore care categories</a>
+        </div>
+        <p class="hero-disclaimer"><i class="bi bi-info-circle me-2" aria-hidden="true"></i>Appointment requests are pending until confirmed by the clinic. Doctor-specific slots appear only after configuration.</p>
+      </div>
+      <div class="col-lg-5">
+        <div class="hero-visual">
+          <div class="visual-ring ring-a"></div><div class="visual-ring ring-b"></div>
+          <div class="visual-cross cross-a">+</div><div class="visual-cross cross-b">+</div>
+          <div class="hero-heart"><img src="{% static 'images/janseva-logo.jpeg' %}" alt="Jan Seva Health Care logo"></div>
+          <div class="hero-float float-top"><span><i class="bi bi-cash-coin"></i></span><div><strong>Consultation Fee: {% if clinic.consultation_fee != None %}₹{{ clinic.consultation_fee|floatformat:0 }}{% else %}See doctor profile{% endif %}</strong><small>Per doctor per consultation</small></div></div>
+          <div class="hero-float float-bottom"><span><i class="bi bi-clock-fill"></i></span><div><strong>{{ clinic.hours }}</strong><small>CLINIC HOURS</small></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-facts">
+      <div><i class="bi bi-clock" aria-hidden="true"></i><span>{{ clinic.hours }}</span><small>CLINIC HOURS</small></div>
+      <div><i class="bi bi-cash-coin" aria-hidden="true"></i><span>Consultation Fee: {% if clinic.consultation_fee != None %}₹{{ clinic.consultation_fee|floatformat:0 }}{% else %}See doctor profile{% endif %}</span><small>PER DOCTOR</small></div>
+      <div><i class="bi bi-calendar-check" aria-hidden="true"></i><span>Appointment requests need clinic confirmation</span><small>BOOKING INFORMATION</small></div>
+    </div>
+  </div>
+</section>
+
+<section class="section-pad about-section" id="about">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-5">
+        <div class="section-kicker">ABOUT THE CLINIC</div>
+        {% if website_content.about_clinic %}
+        <h2 class="section-title">{{ website_content.about_clinic.heading|linebreaksbr }}</h2>
+        {% else %}
+        <h2 class="section-title">A more personal<br>kind of <em>care.</em></h2>
+        {% endif %}
+      </div>
+      <div class="col-lg-7">
+        {% if website_content.about_clinic %}
+        <p class="section-lead">{{ website_content.about_clinic.body|linebreaksbr }}</p>
+        {% else %}
+        <p class="section-lead">Jan Seva Health Care provides clinic information, doctor profiles and a way to request appointments. Doctor-specific availability is published only after clinic staff configure it.</p>
+        {% endif %}
+        <div class="notice-card"><i class="bi bi-clock" aria-hidden="true"></i><p class="mb-0"><strong>Clinic hours: {{ clinic.hours }}.</strong> Online appointment requests are not confirmed until the clinic accepts them. Actual doctor-specific slots are managed by clinic staff.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-pad why-section" id="why-choose-us">
+  <div class="container">
+    <div class="section-heading text-center">
+      <div class="section-kicker justify-content-center">A THOUGHTFUL EXPERIENCE <span>DESIGN GOALS</span></div>
+      {% if website_content.why_choose_us %}
+      <h2 class="section-title">{{ website_content.why_choose_us.heading|linebreaksbr }}</h2>
+      <p>{{ website_content.why_choose_us.body|linebreaksbr }}</p>
+      {% else %}
+      <h2 class="section-title">Care begins with <em>clarity.</em></h2>
+      <p>Website design goals, not claims about clinic outcomes or clinical quality.</p>
+      {% endif %}
+    </div>
+    <div class="row g-3 mt-4">
+      <div class="col-md-4"><article class="why-card"><span><i class="bi bi-chat-heart" aria-hidden="true"></i></span><h3>People first</h3><p>Clear language and accessible navigation designed to help visitors find information.</p></article></div>
+      <div class="col-md-4"><article class="why-card"><span><i class="bi bi-shield-check" aria-hidden="true"></i></span><h3>Clear information</h3><p>Please confirm clinic services, fees, and availability directly before making plans.</p></article></div>
+      <div class="col-md-4"><article class="why-card"><span><i class="bi bi-phone" aria-hidden="true"></i></span><h3>Easy to explore</h3><p>A responsive layout keeps key clinic information readable on phones, tablets and desktops.</p></article></div>
+    </div>
+  </div>
+</section>
+
+<section class="section-pad doctors-section" id="doctors">
+  <div class="container">
+    <div class="section-heading">
+      <div class="section-kicker">MEET THE DOCTORS</div>
+      <h2 class="section-title">People behind the <em>care.</em></h2>
+      <p>View each doctor's qualifications, specialty, experience and consultation fee.</p>
+      <a class="button-secondary mt-3" href="{% url 'doctors' %}">Search doctor profiles <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></a>
+    </div>
+    <div class="doctor-directory-grid mt-2">
+      {% for doctor in doctors %}
+      <div>{% include "components/doctor_card.html" with doctor=doctor %}</div>
+      {% empty %}
+      <div class="col-12"><div class="catalog-empty"><h3>No active doctor profiles are available.</h3><p>Clinic staff can add profiles in the admin dashboard.</p></div></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section-pad services-section" id="services">
+  <div class="container">
+    <div class="section-heading text-center">
+      <div class="section-kicker justify-content-center">CLINIC SERVICES</div>
+      <h2 class="section-title">Areas of <em>care.</em></h2>
+      <p>Categories supplied for the design preview; clinic availability is unconfirmed.</p>
+      <a class="button-secondary mt-3" href="{% url 'services' %}">Search service categories <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></a>
+    </div>
+    <div class="row g-3 mt-4">
+      {% for service in services %}
+      <div class="col-sm-6 col-lg-3">
+        {% include "components/service_card.html" with service=service %}
+      </div>
+      {% empty %}
+      <div class="col-12"><div class="catalog-empty"><h3>No active service categories are available.</h3><p>Clinic staff can add service records in the admin dashboard.</p></div></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section-pad lab-section" id="lab-services">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-5">
+        <div class="section-kicker">LAB SERVICES <span>ENQUIRIES ONLY</span></div>
+        <h2 class="section-title">Questions about<br>lab <em>services?</em></h2>
+        <p class="section-lead">Ask about laboratory tests and packages. An enquiry does not confirm a test booking or availability.</p>
+        <div class="lab-topics">
+          {% for category in lab_categories %}
+          <div><i class="bi bi-check2-circle" aria-hidden="true"></i><span>{{ category }}</span><small>ENQUIRY ONLY</small></div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="col-lg-7" id="lab-enquiry">
+        <div class="form-panel">
+          <div class="form-panel-heading"><span class="panel-icon"><i class="bi bi-eyedropper" aria-hidden="true"></i></span><div><span class="panel-kicker">LAB SERVICES · ENQUIRIES</span><h3>Send a lab enquiry</h3></div></div>
+          {% include "components/enquiry_form.html" with enquiry=lab_enquiry_form %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-pad medicine-section" id="medicine-enquiry">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-5 order-lg-2">
+        <div class="section-kicker">MEDICINE ENQUIRY</div>
+        <h2 class="section-title">Looking for<br>medicine <em>information?</em></h2>
+        <p class="section-lead">Submit a general medicine enquiry. An enquiry does not confirm medicine stock, pricing, prescriptions, or delivery.</p>
+        <div class="medicine-note"><i class="bi bi-prescription2" aria-hidden="true"></i><span>For your safety, don't enter prescription details or sensitive personal medical information in this form.</span></div>
+      </div>
+      <div class="col-lg-7 order-lg-1">
+        <div class="form-panel">
+          <div class="form-panel-heading"><span class="panel-icon"><i class="bi bi-capsule" aria-hidden="true"></i></span><div><span class="panel-kicker">GENERAL ENQUIRY</span><h3>Ask a general question</h3></div></div>
+          {% include "components/enquiry_form.html" with enquiry=medicine_enquiry_form %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-pad appointment-section" id="appointment">
+  <div class="container">
+    <div class="appointment-panel">
+      <div><div class="section-kicker text-white-50">APPOINTMENT REQUESTS</div>
+        {% if website_content.appointment_cta %}
+        <h2>{{ website_content.appointment_cta.heading }}</h2><p>{{ website_content.appointment_cta.body|linebreaksbr }}</p>
+        {% else %}
+        <h2>Request a visit.</h2><p>Select a doctor and date to see currently configured appointment slots. Your request remains pending until clinic staff confirm it.</p>
+        {% endif %}
+      </div>
+      <a class="button-light" href="{% url 'appointments:book' %}">Book online <i class="bi bi-calendar-check ms-2" aria-hidden="true"></i></a>
+    </div>
+    <p class="appointment-warning"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>Appointment requests are not confirmed until the clinic accepts them. Do not use this form for emergencies.</p>
+  </div>
+</section>
+
+<section class="section-pad timing-section" id="timings">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <div class="section-kicker">CLINIC TIMING</div>
+        <h2 class="section-title">Plan your <em>visit.</em></h2>
+        <p class="section-lead">Clinic operating hours are shown below. Doctor-specific appointment availability is published only after it has been configured.</p>
+      </div>
+      <div class="col-lg-6">
+        <div class="timing-card"><span class="timing-icon"><i class="bi bi-clock-history" aria-hidden="true"></i></span><div><small>CLINIC OPERATING HOURS</small><strong>{{ clinic.hours }}</strong><span>Appointment slots depend on doctor schedules configured by clinic staff.</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-pad contact-section" id="contact">
+  <div class="container">
+    <div class="contact-panel">
+      <div class="row g-4 align-items-start">
+        <div class="col-lg-5">
+          <div class="section-kicker text-white-50">CLINIC INFORMATION</div>
+          <h2 class="section-title text-white">We're here<br>to help you.</h2>
+          <p class="contact-copy">Clinic hours are {{ clinic.hours }}. Other contact information will appear here when provided by the clinic.</p>
+        </div>
+        <div class="col-lg-7">
+          <div class="contact-list">
+            {% if clinic.address %}<div class="contact-item"><i class="bi bi-geo-alt" aria-hidden="true"></i><div><small>ADDRESS</small><p>{{ clinic.address }}</p></div></div>{% endif %}
+            <div class="contact-item"><i class="bi bi-clock" aria-hidden="true"></i><div><small>OPENING HOURS</small><p>{{ clinic.hours }}</p></div></div>
+            {% if clinic.phones %}<div class="contact-item"><i class="bi bi-telephone" aria-hidden="true"></i><div><small>PHONE NUMBERS</small><p>{% for phone in clinic.phones %}<a href="tel:{{ phone }}">{{ phone }}</a>{% if not forloop.last %}<span class="phone-separator"> · </span>{% endif %}{% endfor %}</p></div></div>{% endif %}
+            {% if clinic.email %}<div class="contact-item"><i class="bi bi-envelope" aria-hidden="true"></i><div><small>EMAIL</small><p><a href="mailto:{{ clinic.email }}">{{ clinic.email }}</a></p></div></div>{% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

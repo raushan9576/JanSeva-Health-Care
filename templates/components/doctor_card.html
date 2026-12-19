@@ -1,0 +1,26 @@
+<article class="doctor-card h-100">
+  <div class="doctor-photo-wrap">
+    {% if doctor.image %}
+    <img class="doctor-photo" src="{{ doctor.image.url }}" alt="Stock portrait of a medical professional" loading="lazy" width="360" height="450">
+    {% else %}
+    <div class="doctor-photo doctor-placeholder" role="img" aria-label="Photograph not supplied for {{ doctor.name }}">
+      <i class="bi bi-person-badge" aria-hidden="true"></i>
+      <span>Photo not supplied</span>
+    </div>
+    {% endif %}
+  </div>
+  <div class="doctor-card-body">
+    <span class="doctor-eyebrow">DOCTOR PROFILE</span>
+    <h3><a href="{% url 'doctor_detail' doctor.slug %}">{{ doctor.name }}</a></h3>
+    {% if doctor.qualifications %}<p class="doctor-qualification">{{ doctor.qualifications }}</p>{% endif %}
+    {% if doctor.specialization %}<p class="doctor-specialization">{{ doctor.specialization }}</p>{% endif %}
+    {% if doctor.experience_years != None %}<p class="doctor-experience">{{ doctor.experience_years }} years of experience</p>{% endif %}
+    {% if doctor.consultation_fee != None %}
+    <p class="catalog-card-fee">Consultation Fee: ₹{{ doctor.consultation_fee|floatformat:0 }}</p>
+    {% endif %}
+    <div class="doctor-card-actions">
+      <a href="{% url 'doctor_detail' doctor.slug %}" class="doctor-contact-link">View Details <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+      <a href="{% url 'appointments:book' %}?doctor={{ doctor.pk }}" class="doctor-book-link">Book Appointment</a>
+    </div>
+  </div>
+</article>

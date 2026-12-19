@@ -1,0 +1,13 @@
+<article class="service-card h-100">
+  {% if service.image %}
+  <img class="service-photo" src="{{ service.image.url }}" alt="{{ service.name }} service" loading="lazy" width="480" height="300">
+  {% else %}
+  <span class="service-icon" aria-hidden="true"><i class="bi bi-heart-pulse"></i></span>
+  {% endif %}
+  <h3>{{ service.name }}</h3>
+  {% if service.description %}<p class="service-card-description">{{ service.description|truncatewords:18 }}</p>{% endif %}
+  {% if service.estimated_fee != None %}
+  <p class="catalog-card-fee">Estimated fee: ₹{{ service.estimated_fee }}</p>
+  {% endif %}
+  <p class="service-card-note">Confirm current availability with the clinic.</p>
+</article>

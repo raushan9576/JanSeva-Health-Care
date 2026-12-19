@@ -1,0 +1,30 @@
+<form class="enquiry-form" method="post" action="{% url 'submit_enquiry' %}">
+  {% csrf_token %}
+  {{ enquiry.category }}
+  {% if enquiry.non_field_errors %}
+  <div class="form-errors" role="alert">{{ enquiry.non_field_errors }}</div>
+  {% endif %}
+  <div class="mb-3">
+    {{ enquiry.name.label_tag }}
+    {{ enquiry.name }}
+    {% for error in enquiry.name.errors %}<div class="field-error" role="alert">{{ error }}</div>{% endfor %}
+  </div>
+  <div class="mb-3">
+    {{ enquiry.phone.label_tag }}
+    {{ enquiry.phone }}
+    {% for error in enquiry.phone.errors %}<div class="field-error" role="alert">{{ error }}</div>{% endfor %}
+  </div>
+  <div class="mb-3">
+    {{ enquiry.details.label_tag }}
+    {{ enquiry.details }}
+    <div class="form-hint">Do not include symptoms, prescriptions or other sensitive medical information.</div>
+    {% for error in enquiry.details.errors %}<div class="field-error" role="alert">{{ error }}</div>{% endfor %}
+  </div>
+  <div class="form-check mb-3 consent-control">
+    {{ enquiry.privacy_accepted }}
+    {{ enquiry.privacy_accepted.label_tag }}
+    {% for error in enquiry.privacy_accepted.errors %}<div class="field-error" role="alert">{{ error }}</div>{% endfor %}
+  </div>
+  <button class="button-primary" type="submit">Send enquiry <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></button>
+  <p class="form-submission-note mb-0"><i class="bi bi-shield-exclamation me-1" aria-hidden="true"></i>Sending an enquiry does not confirm an appointment, test booking, stock or availability.</p>
+</form>

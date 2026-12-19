@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Medical services | Jan Seva Health Care{% endblock %}
+{% block extra_head %}<link href="{% static 'css/catalog.css' %}" rel="stylesheet">{% endblock %}
+{% block content %}
+<section class="catalog-hero">
+  <div class="container">
+    <span class="section-kicker">MEDICAL SERVICES <span>DATABASE CATEGORIES</span></span>
+    <h1 class="section-title">Explore care <em>categories.</em></h1>
+    <p>Search active service categories and view linked doctor profiles. Confirm current fees and availability with the clinic.</p>
+  </div>
+</section>
+<section class="catalog-section">
+  <div class="container">
+    <form class="catalog-filter" method="get" action="{% url 'services' %}" role="search">
+      <div class="catalog-search">
+        <label for="service-search">Search services</label>
+        <input id="service-search" name="q" type="search" value="{{ search_query }}" placeholder="Category or description">
+      </div>
+      <div>
+        <label for="doctor-filter">Related doctor</label>
+        <select id="doctor-filter" name="doctor">
+          <option value="">All doctors</option>
+          {% for doctor in doctors %}
+          <option value="{{ doctor.slug }}" {% if doctor.slug == selected_doctor %}selected{% endif %}>{{ doctor.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button class="button-primary" type="submit"><i class="bi bi-search me-2" aria-hidden="true"></i>Search</button>
+      {% if search_query or selected_doctor %}<a class="button-secondary" href="{% url 'services' %}">Clear</a>{% endif %}
+    </form>
+    {% if services %}
+    <div class="row g-4">
+      {% for service in services %}
+      <div class="col-sm-6 col-lg-4">{% include "components/service_card.html" with service=service %}</div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="catalog-empty"><i class="bi bi-grid" aria-hidden="true"></i><h2>No service categories found</h2><p>Try another search or doctor filter. Service records are managed by clinic staff.</p></div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

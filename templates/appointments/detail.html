@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Appointment {{ appointment.reference }} | Jan Seva Health Care{% endblock %}
+{% block extra_head %}<link href="{% static 'css/appointments.css' %}" rel="stylesheet"><link href="{% static 'css/patient-dashboard.css' %}" rel="stylesheet">{% endblock %}
+{% block content %}
+<section class="patient-portal-page">
+  <div class="container patient-portal-container">
+    <div class="patient-portal-layout">
+      {% include "components/patient_sidebar.html" %}
+      <main class="patient-portal-main appointment-portal-main">
+        <a class="appointment-back" href="{% url 'appointments:history' %}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>My appointments</a>
+        <article class="appointment-detail-card">
+          <div class="appointment-detail-heading">
+            <div><span class="section-kicker">BOOKING REFERENCE</span><h1>{{ appointment.reference }}</h1></div>
+            <span class="appointment-status status-{{ appointment.status }}">{{ appointment.get_status_display }}</span>
+          </div>
+          <p class="appointment-confirmation-note">Your appointment request is saved. It is not confirmed until the clinic changes its status.</p>
+          <dl class="appointment-detail-facts">
+            <div><dt>Doctor</dt><dd>{{ appointment.doctor.name }}</dd></div>
+            {% if appointment.consultation_fee_at_booking != None %}<div><dt>Consultation Fee</dt><dd>₹{{ appointment.consultation_fee_at_booking|floatformat:0 }}</dd></div>{% endif %}
+            <div><dt>Date</dt><dd>{{ appointment.appointment_date|date:"l, j F Y" }}</dd></div>
+            <div><dt>Time</dt><dd>{{ appointment.start_time|time:"g:i A" }}</dd></div>
+            <div><dt>Service</dt><dd>{{ appointment.service.name|default:"Not specified" }}</dd></div>
+            <div><dt>Reason for visit</dt><dd>{{ appointment.reason }}</dd></div>
+            <div><dt>Requested</dt><dd>{{ appointment.created_at|date:"j M Y, g:i A" }}</dd></div>
+          </dl>
+          <div class="appointment-form-actions">
+            <a class="button-primary" href="{% url 'appointments:receipt' appointment.pk %}"><i class="bi bi-eye me-2" aria-hidden="true"></i>View receipt</a>
+            <a class="button-secondary" href="{% url 'appointments:receipt_download' appointment.pk %}"><i class="bi bi-download me-2" aria-hidden="true"></i>Download receipt</a>
+            {% if appointment.can_patient_cancel %}
+            <form method="post" action="{% url 'appointments:cancel' appointment.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="button-secondary">Cancel request</button>
+            </form>
+            {% endif %}
+          </div>
+        </article>
+      </main>
+    </div>
+  </div>
+</section>
+{% endblock %}

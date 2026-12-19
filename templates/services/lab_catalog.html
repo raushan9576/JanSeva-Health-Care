@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Diagnostic Lab Services | Jan Seva Health Care{% endblock %}
+{% block extra_head %}<link href="{% static 'css/lab-catalog.css' %}" rel="stylesheet">{% endblock %}
+{% block content %}
+<section class="lab-hero">
+  <div class="container">
+    <span class="section-kicker">JAN SEVA HEALTH CARE · LABORATORY</span>
+    <h1>Diagnostic Lab Services</h1>
+    <p>Explore diagnostic tests and health checkup packages.</p>
+    <div class="lab-hero-actions">
+      <a class="button-primary" href="#tests">Browse Tests</a>
+      <a class="button-secondary" href="#packages">Explore Packages</a>
+    </div>
+  </div>
+</section>
+
+<section class="lab-catalog-section" aria-labelledby="catalog-filter-title">
+  <div class="container">
+    <form class="lab-filter" method="get" action="{% url 'services:lab_catalog' %}" role="search">
+      <h2 id="catalog-filter-title">Find a test or package</h2>
+      <div class="lab-filter-grid">
+        <div class="lab-filter-search">
+          <label for="lab-search">Test name or code</label>
+          <input id="lab-search" name="q" type="search" value="{{ search_query }}" placeholder="Search by test name or code">
+        </div>
+        <div>
+          <label for="lab-department">Department</label>
+          <select id="lab-department" name="department">
+            <option value="">All departments</option>
+            {% for department in departments %}
+            <option value="{{ department.pk }}" {% if department.pk|stringformat:"s" == selected_department %}selected{% endif %}>{{ department.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label for="lab-min-price">Minimum verified price</label>
+          <input id="lab-min-price" name="min_price" type="number" min="0" step="0.01" value="{{ min_price }}">
+        </div>
+        <div>
+          <label for="lab-max-price">Maximum verified price</label>
+          <input id="lab-max-price" name="max_price" type="number" min="0" step="0.01" value="{{ max_price }}">
+        </div>
+        <div>
+          <label for="lab-availability">Verified availability</label>
+          <select id="lab-availability" name="availability">
+            <option value="">Any verification status</option>
+            <option value="available" {% if selected_availability == "available" %}selected{% endif %}>Verified available</option>
+            <option value="unavailable" {% if selected_availability == "unavailable" %}selected{% endif %}>Verified unavailable</option>
+          </select>
+        </div>
+        <div>
+          <label for="lab-mode">Verified test type</label>
+          <select id="lab-mode" name="mode">
+            <option value="">All types</option>
+            <option value="in_house" {% if selected_mode == "in_house" %}selected{% endif %}>In-house</option>
+            <option value="outsourced" {% if selected_mode == "outsourced" %}selected{% endif %}>Outsourced</option>
+          </select>
+        </div>
+      </div>
+      {% if filter_errors %}
+      <ul class="lab-filter-errors" role="alert">
+        {% for error in filter_errors %}<li>{{ error }}</li>{% endfor %}
+      </ul>
+      {% endif %}
+      <div class="lab-filter-actions">
+        <button class="button-primary" type="submit"><i class="bi bi-search me-2" aria-hidden="true"></i>Search catalogue</button>
+        <a class="button-secondary" href="{% url 'services:lab_catalog' %}">Clear filters</a>
+      </div>
+    </form>
+
+    <div class="lab-review-notice" role="note">
+      <i class="bi bi-shield-check" aria-hidden="true"></i>
+      <p>Imported catalogue entries are unverified drafts. Prices, availability, sample instructions and report times appear only after clinic verification.</p>
+    </div>
+  </div>
+</section>
+
+<section class="lab-catalog-section lab-results" id="tests" aria-labelledby="lab-tests-title">
+  <div class="container">
+    <div class="lab-section-heading">
+      <div><span class="section-kicker">INDIVIDUAL TESTS</span><h2 id="lab-tests-title">Browse diagnostic tests</h2></div>
+      <span class="lab-result-count">{{ tests.paginator.count }} test{{ tests.paginator.count|pluralize }}</span>
+    </div>
+    {% if tests.object_list %}
+    <div class="lab-card-grid">
+      {% for test in tests %}
+      <article class="lab-card">
+        <div class="lab-card-heading">
+          <span class="lab-card-icon" aria-hidden="true"><i class="bi bi-activity"></i></span>
+          {% if test.is_verified %}<span class="lab-verified"><i class="bi bi-patch-check-fill" aria-hidden="true"></i> Verified</span>{% else %}<span class="lab-pending">Draft · verification pending</span>{% endif %}
+        </div>
+        <h3>{{ test.name }}</h3>
+        <p class="lab-code">Test code <strong>{{ test.source_code }}</strong></p>
+        {% if test.department %}<p class="lab-department">{{ test.department.name }}</p>{% endif %}
+        {% if test.is_verified %}
+          {% if test.price != None %}<p class="lab-price">₹{{ test.price }}</p>{% endif %}
+          {% if test.is_available %}<p class="lab-availability"><i class="bi bi-check-circle" aria-hidden="true"></i> Available</p>{% else %}<p class="lab-availability lab-unavailable">Not available</p>{% endif %}
+          {% if test.sample_type %}<p class="lab-fact"><span>Sample</span>{{ test.sample_type }}</p>{% endif %}
+          {% if test.report_delivery_days %}<p class="lab-fact"><span>Report delivery</span>{{ test.report_delivery_days }}</p>{% endif %}
+          {% if test.in_out_house == "InHouse" %}<p class="lab-fact"><span>Processing</span>In-house</p>{% elif test.in_out_house == "OutHouse" %}<p class="lab-fact"><span>Processing</span>Outsourced{% if test.outsourced_lab or test.test_centre %} · {{ test.outsourced_lab|default:test.test_centre }}{% endif %}</p>{% endif %}
+        {% endif %}
+        <div class="lab-card-actions">
+          <a class="button-secondary" href="{% url 'services:lab_test_detail' test.pk %}">View Details</a>
+          {% if whatsapp_number %}
+          <a class="button-whatsapp" href="https://wa.me/{{ whatsapp_number }}?text={{ test.name|add:' ('|add:test.source_code|add:')'|urlencode }}" target="_blank" rel="noopener noreferrer">Enquire on WhatsApp</a>
+          {% endif %}
+          <a class="lab-enquire-link" href="{% url 'services:lab_catalog' %}?selected_item={{ test.name|add:' ('|add:test.source_code|add:')'|urlencode }}#enquiry">Enquire about this test</a>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="lab-empty"><i class="bi bi-search" aria-hidden="true"></i><h3>No tests found</h3><p>Try a different search or remove some filters.</p></div>
+    {% endif %}
+    {% if tests.has_other_pages %}
+    <nav class="lab-pagination" aria-label="Test catalogue pages">
+      {% if tests.has_previous %}<a href="?{{ test_previous_query }}#tests" aria-label="Previous test page"><i class="bi bi-arrow-left" aria-hidden="true"></i> Previous</a>{% endif %}
+      <span>Page {{ tests.number }} of {{ tests.paginator.num_pages }}</span>
+      {% if tests.has_next %}<a href="?{{ test_next_query }}#tests" aria-label="Next test page">Next <i class="bi bi-arrow-right" aria-hidden="true"></i></a>{% endif %}
+    </nav>
+    {% endif %}
+  </div>
+</section>
+
+<section class="lab-catalog-section lab-packages" id="packages" aria-labelledby="lab-packages-title">
+  <div class="container">
+    <div class="lab-section-heading">
+      <div><span class="section-kicker">HEALTH CHECKUPS</span><h2 id="lab-packages-title">Health packages</h2></div>
+      <span class="lab-result-count">{{ packages.paginator.count }} package{{ packages.paginator.count|pluralize }}</span>
+    </div>
+    {% if packages.object_list %}
+    <div class="lab-card-grid">
+      {% for package in packages %}
+      <article class="lab-card lab-package-card">
+        <div class="lab-card-heading">
+          <span class="lab-card-icon" aria-hidden="true"><i class="bi bi-clipboard2-pulse"></i></span>
+          {% if package.is_verified %}<span class="lab-verified"><i class="bi bi-patch-check-fill" aria-hidden="true"></i> Verified</span>{% else %}<span class="lab-pending">Draft · verification pending</span>{% endif %}
+        </div>
+        <h3>{{ package.name }}</h3>
+        {% if package.is_verified %}
+          {% if package.price != None %}<p class="lab-price">₹{{ package.price }}</p>{% endif %}
+          {% if package.is_available %}<p class="lab-availability"><i class="bi bi-check-circle" aria-hidden="true"></i> Available</p>{% else %}<p class="lab-availability lab-unavailable">Not available</p>{% endif %}
+        {% endif %}
+        {% with included_tests=package.tests.all %}
+          {% if included_tests %}
+          <div class="lab-included-tests"><span>Included tests</span><ul>
+            {% for included_test in included_tests %}{% if included_test.is_active and forloop.counter <= 4 %}<li>{{ included_test.name }}</li>{% endif %}{% endfor %}
+          </ul>{% if included_tests|length > 4 %}<small>And more included tests</small>{% endif %}</div>
+          {% endif %}
+        {% endwith %}
+        <div class="lab-card-actions">
+          <a class="button-secondary" href="{% url 'services:lab_package_detail' package.pk %}">View Package Details</a>
+          {% if whatsapp_number %}
+          <a class="button-whatsapp" href="https://wa.me/{{ whatsapp_number }}?text={{ package.name|add:' package enquiry'|urlencode }}" target="_blank" rel="noopener noreferrer">Enquire on WhatsApp</a>
+          {% endif %}
+          <a class="lab-enquire-link" href="{% url 'services:lab_catalog' %}?selected_item={{ package.name|urlencode }}#enquiry">Enquire about this package</a>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="lab-empty"><i class="bi bi-clipboard2-pulse" aria-hidden="true"></i><h3>No packages found</h3><p>Try a different search or remove some filters.</p></div>
+    {% endif %}
+    {% if packages.has_other_pages %}
+    <nav class="lab-pagination" aria-label="Health package pages">
+      {% if packages.has_previous %}<a href="?{{ package_previous_query }}#packages" aria-label="Previous package page"><i class="bi bi-arrow-left" aria-hidden="true"></i> Previous</a>{% endif %}
+      <span>Page {{ packages.number }} of {{ packages.paginator.num_pages }}</span>
+      {% if packages.has_next %}<a href="?{{ package_next_query }}#packages" aria-label="Next package page">Next <i class="bi bi-arrow-right" aria-hidden="true"></i></a>{% endif %}
+    </nav>
+    {% endif %}
+  </div>
+</section>
+
+<section class="lab-catalog-section lab-enquiry-section" id="enquiry" aria-labelledby="lab-enquiry-title">
+  <div class="container">
+    <div class="lab-enquiry-panel">
+      <div class="lab-enquiry-intro">
+        <span class="section-kicker">WE ARE HERE TO HELP</span>
+        <h2 id="lab-enquiry-title">Send a lab enquiry</h2>
+        <p>Ask the clinic about a test or health package. Sending this form is an enquiry only, not a confirmed test booking.</p>
+        {% if whatsapp_number %}
+        <a class="button-whatsapp" href="https://wa.me/{{ whatsapp_number }}?text=Hello%2C%20I%20have%20a%20laboratory%20enquiry." target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp me-2" aria-hidden="true"></i>Contact the clinic on WhatsApp</a>
+        {% endif %}
+      </div>
+      <form class="lab-enquiry-form" method="post" action="{% url 'services:lab_enquiry' %}">
+        {% csrf_token %}
+        {% if enquiry_form.non_field_errors %}<div class="lab-form-errors" role="alert">{{ enquiry_form.non_field_errors }}</div>{% endif %}
+        <div class="lab-form-field">
+          <label for="{{ enquiry_form.name.id_for_label }}">{{ enquiry_form.name.label }}</label>
+          {{ enquiry_form.name }}
+          {% for error in enquiry_form.name.errors %}<span class="lab-field-error">{{ error }}</span>{% endfor %}
+        </div>
+        <div class="lab-form-field">
+          <label for="{{ enquiry_form.phone.id_for_label }}">{{ enquiry_form.phone.label }}</label>
+          {{ enquiry_form.phone }}
+          {% for error in enquiry_form.phone.errors %}<span class="lab-field-error">{{ error }}</span>{% endfor %}
+        </div>
+        <div class="lab-form-field">
+          <label for="{{ enquiry_form.selected_item.id_for_label }}">{{ enquiry_form.selected_item.label }}</label>
+          {{ enquiry_form.selected_item }}
+          {% for error in enquiry_form.selected_item.errors %}<span class="lab-field-error">{{ error }}</span>{% endfor %}
+        </div>
+        <div class="lab-form-field">
+          <label for="{{ enquiry_form.message.id_for_label }}">{{ enquiry_form.message.label }}</label>
+          {{ enquiry_form.message }}
+          {% for error in enquiry_form.message.errors %}<span class="lab-field-error">{{ error }}</span>{% endfor %}
+        </div>
+        <div class="lab-consent">
+          {{ enquiry_form.privacy_accepted }}
+          <label for="{{ enquiry_form.privacy_accepted.id_for_label }}">{{ enquiry_form.privacy_accepted.label }}</label>
+          {% for error in enquiry_form.privacy_accepted.errors %}<span class="lab-field-error">{{ error }}</span>{% endfor %}
+        </div>
+        <button class="button-primary" type="submit">Submit enquiry</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% load static %}
+<nav class="navbar navbar-expand-lg site-nav" aria-label="Main navigation">
+  <div class="container">
+    <a class="navbar-brand brand-lockup" href="{% url 'home' %}#home" aria-label="Jan Seva Health Care homepage">
+      <img class="brand-logo" src="{% static 'images/janseva-logo.jpeg' %}" width="52" height="52" alt="Jan Seva Health Care logo">
+      <span><strong>{{ clinic.name|default:"Jan Seva Health Care" }}</strong><small>{{ clinic.name_hindi|default:"जन सेवा हेल्थ केयर" }}</small></span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation" aria-controls="mainNavigation" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="mainNavigation">
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
+        <li class="nav-item"><a class="nav-link" href="{% url 'home' %}#home">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'home' %}#about">About</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'doctors' %}">Doctors</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'services' %}">Services</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'services:lab_catalog' %}">Lab services</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'home' %}#contact">Contact</a></li>
+        {% if user.is_authenticated and user.is_staff %}
+        <li class="nav-item"><a class="nav-link" href="{% url 'clinic_admin:home' %}"><i class="bi bi-speedometer2 me-1" aria-hidden="true"></i>Clinic dashboard</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'admin:index' %}">Administration</a></li>
+        {% elif user.is_authenticated and user.role == "patient" %}
+        <li class="nav-item"><a class="nav-link" href="{% url 'accounts:profile' %}"><i class="bi bi-grid-1x2 me-1" aria-hidden="true"></i>Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'appointments:history' %}">My appointments</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'accounts:notifications' %}">Notifications</a></li>
+        <li class="nav-item">
+          <form method="post" action="{% url 'accounts:logout' %}" class="m-0">
+            {% csrf_token %}
+            <button type="submit" class="nav-link nav-logout">Sign out</button>
+          </form>
+        </li>
+        {% else %}
+        <li class="nav-item"><a class="nav-link" href="{% url 'accounts:login' %}">Patient login</a></li>
+        <li class="nav-item"><a class="nav-cta" href="{% url 'accounts:register' %}">Create account</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>

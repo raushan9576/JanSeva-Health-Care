@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Edit patient profile | Jan Seva Health Care{% endblock %}
+{% block extra_head %}<link href="{% static 'css/accounts.css' %}" rel="stylesheet">{% endblock %}
+{% block content %}
+<section class="profile-section">
+  <div class="container profile-container">
+    <div class="profile-heading"><div><span class="account-eyebrow">PATIENT PORTAL</span><h1>Edit your profile</h1><p>Update your contact details and optional profile photo.</p></div><a class="button-secondary" href="{% url 'accounts:profile' %}">Back to profile</a></div>
+    <div class="profile-card profile-edit-card">
+      <form method="post" enctype="multipart/form-data" class="account-form" novalidate>
+        {% csrf_token %}
+        {% include "accounts/_form_fields.html" with form=form %}
+        <p class="account-privacy"><i class="bi bi-shield-exclamation me-1" aria-hidden="true"></i>Only JPG, PNG or WebP profile photos are accepted. Do not upload medical documents.</p>
+        <div class="d-flex flex-wrap gap-2">
+          <button class="account-submit" type="submit">Save changes <i class="bi bi-check2 ms-2" aria-hidden="true"></i></button>
+          <a class="button-secondary" href="{% url 'accounts:profile' %}">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

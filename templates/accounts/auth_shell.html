@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load static %}
+{% block extra_head %}<link href="{% static 'css/accounts.css' %}" rel="stylesheet">{% endblock %}
+{% block content %}
+<section class="account-section">
+  <div class="container">
+    <div class="account-layout">
+      <div class="account-aside">
+        <span class="account-eyebrow"><i class="bi bi-shield-check me-2" aria-hidden="true"></i>PATIENT PORTAL</span>
+        <h1>{% block account_title %}Your care, in one place.{% endblock %}</h1>
+        <p>{% block account_intro %}Access your patient account securely. Do not use this service for urgent care or share sensitive medical information.{% endblock %}</p>
+        <div class="account-aside-note"><i class="bi bi-info-circle" aria-hidden="true"></i><span>Confirm current clinic information directly before travelling.</span></div>
+      </div>
+      <div class="account-card">
+        <div class="account-card-heading">
+          <span class="account-card-icon"><i class="bi {% block account_icon %}bi-person-lock{% endblock %}" aria-hidden="true"></i></span>
+          <div><span class="account-card-kicker">JAN SEVA HEALTH CARE</span><h2>{% block card_title %}Patient access{% endblock %}</h2></div>
+        </div>
+        {% block account_content %}{% endblock %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

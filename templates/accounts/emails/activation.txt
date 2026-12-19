@@ -1,0 +1,9 @@
+Hello {{ user.get_full_name|default:user.username }},
+
+Please activate your Jan Seva Health Care patient account by opening this link:
+
+{{ activation_url }}
+
+This link expires after a limited period. If you did not create this account, you can ignore this message.
+
+Please confirm current clinic information directly before travelling.

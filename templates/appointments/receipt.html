@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Appointment receipt {{ appointment.reference }} | Jan Seva Health Care{% endblock %}
+{% block extra_head %}<link href="{% static 'css/appointments.css' %}" rel="stylesheet">{% endblock %}
+{% block content %}
+<section class="appointment-page receipt-page">
+  <div class="container appointment-container">
+    <div class="receipt-actions">
+      <a class="appointment-back" href="{% url 'appointments:detail' appointment.pk %}"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Appointment details</a>
+      <div class="d-flex flex-wrap gap-2">
+        <a class="button-secondary" href="{% url 'appointments:receipt_download' appointment.pk %}"><i class="bi bi-download me-2" aria-hidden="true"></i>Download HTML</a>
+        <button class="button-primary" type="button" onclick="window.print()"><i class="bi bi-printer me-2" aria-hidden="true"></i>Print / save PDF</button>
+      </div>
+    </div>
+    <article class="receipt-card">
+      <div class="receipt-brand">
+        <img src="{% static 'images/janseva-logo.jpeg' %}" alt="Jan Seva Health Care logo" width="50" height="50">
+        <div><strong>Jan Seva Health Care</strong><span>जन सेवा हेल्थ केयर</span></div>
+      </div>
+      <div class="receipt-title">
+        <span>APPOINTMENT REQUEST RECEIPT</span>
+        <h1>{{ appointment.reference }}</h1>
+        <strong class="appointment-status status-{{ appointment.status }}">{{ appointment.get_status_display }}</strong>
+      </div>
+      <dl class="appointment-detail-facts receipt-facts">
+        <div><dt>Patient</dt><dd>{{ request.user.get_full_name|default:request.user.username }}</dd></div>
+        <div><dt>Doctor</dt><dd>{{ appointment.doctor.name }}</dd></div>
+        {% if appointment.consultation_fee_at_booking != None %}<div><dt>Consultation Fee</dt><dd>₹{{ appointment.consultation_fee_at_booking|floatformat:0 }}</dd></div>{% endif %}
+        <div><dt>Date</dt><dd>{{ appointment.appointment_date|date:"l, j F Y" }}</dd></div>
+        <div><dt>Time</dt><dd>{{ appointment.start_time|time:"g:i A" }}</dd></div>
+        <div><dt>Service</dt><dd>{{ appointment.service.name|default:"Not specified" }}</dd></div>
+        <div><dt>Reason</dt><dd>{{ appointment.reason }}</dd></div>
+        <div><dt>Request created</dt><dd>{{ appointment.created_at|date:"j M Y, g:i A" }}</dd></div>
+      </dl>
+      <p class="receipt-notice">This receipt confirms that an appointment request was saved. It is not proof of clinic confirmation. Contact the clinic using verified contact information before travelling.</p>
+    </article>
+  </div>
+</section>
+{% endblock %}
