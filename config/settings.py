@@ -1,27 +1,55 @@
+
 import os
 import dj_database_url
 from pathlib import Path
 
+import dj_database_url
 from dotenv import load_dotenv
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
-DEBUG = os.environ.get("DJANGO_DEBUG", "True").lower() in {"true", "1", "yes"}
+
+# --------------------------------------------------
+# SECURITY SETTINGS
+# --------------------------------------------------
+
+DEBUG = os.environ.get(
+    "DJANGO_DEBUG", "True"
+).lower() in {"true", "1", "yes"}
+
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "")
+
 if not SECRET_KEY:
     if not DEBUG:
-        raise RuntimeError("DJANGO_SECRET_KEY must be set when DEBUG is disabled.")
+        raise RuntimeError(
+            "DJANGO_SECRET_KEY must be set when DEBUG is disabled."
+        )
     SECRET_KEY = "django-insecure-local-development-only"
 
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.environ.get(
-        "DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost"
+        "DJANGO_ALLOWED_HOSTS",
+        "127.0.0.1,localhost,janseva-health-care.onrender.com"
     ).split(",")
     if host.strip()
 ]
+
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get(
+        "DJANGO_CSRF_TRUSTED_ORIGINS",
+        "https://janseva-health-care.onrender.com"
+    ).split(",")
+    if origin.strip()
+]
+
+
+# --------------------------------------------------
+# APPLICATIONS
+# --------------------------------------------------
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -30,6 +58,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+
     "core.apps.CoreConfig",
     "accounts.apps.AccountsConfig",
     "doctors.apps.DoctorsConfig",
@@ -41,6 +70,11 @@ INSTALLED_APPS = [
 
 AUTH_USER_MODEL = "accounts.ClinicUser"
 
+
+# --------------------------------------------------
+# MIDDLEWARE
+# --------------------------------------------------
+
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -50,6 +84,11 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
+
+
+# --------------------------------------------------
+# URL CONFIGURATION
+# --------------------------------------------------
 
 ROOT_URLCONF = "config.urls"
 
@@ -72,25 +111,46 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
+
+# --------------------------------------------------
+# LOGIN SETTINGS
+# --------------------------------------------------
+
 LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "accounts:profile"
 LOGOUT_REDIRECT_URL = "accounts:login"
 PASSWORD_RESET_TIMEOUT = 3600
 
-DATABASE_ENGINE = os.environ.get(
-    "DB_ENGINE", "django.db.backends.mysql"
-)
-if DATABASE_ENGINE == "django.db.backends.sqlite3":
+
+# --------------------------------------------------
+# DATABASE CONFIGURATION
+# Render PostgreSQL when DATABASE_URL exists.
+# Otherwise use local SQLite or MySQL.
+# --------------------------------------------------
+
+DATABASE_URL = os.environ.get("DATABASE_URL")
+
+if DATABASE_URL:
+    DATABASES = {
+        "default": dj_database_url.parse(
+            DATABASE_URL,
+            conn_max_age=600,
+            ssl_require=True,
+        )
+    }
+
+elif os.environ.get("DB_ENGINE") == "django.db.backends.sqlite3":
     DATABASES = {
         "default": {
-            "ENGINE": DATABASE_ENGINE,
+            "ENGINE": "django.db.backends.sqlite3",
             "NAME": BASE_DIR / os.environ.get("DB_NAME", "db.sqlite3"),
         }
     }
-elif DATABASE_ENGINE == "django.db.backends.mysql":
+
+else:
     DATABASES = {
         "default": {
-            "ENGINE": DATABASE_ENGINE,
+            "ENGINE": "django.db.backends.mysql",
             "NAME": os.environ.get("DB_NAME", "janseva_clinic"),
             "USER": os.environ.get("DB_USER", "root"),
             "PASSWORD": os.environ.get("DB_PASSWORD", ""),
@@ -102,11 +162,11 @@ elif DATABASE_ENGINE == "django.db.backends.mysql":
             },
         }
     }
-else:
-    raise RuntimeError(
-        "DB_ENGINE must be django.db.backends.sqlite3 or "
-        "django.db.backends.mysql."
-    )
+
+
+# --------------------------------------------------
+# PASSWORD VALIDATION
+# --------------------------------------------------
 
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -123,16 +183,32 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
+
+# --------------------------------------------------
+# LANGUAGE AND TIME ZONE
+# --------------------------------------------------
+
 LANGUAGE_CODE = "en-in"
 TIME_ZONE = "Asia/Kolkata"
 USE_I18N = True
 USE_TZ = True
 
+
+# --------------------------------------------------
+# STATIC AND MEDIA FILES
+# --------------------------------------------------
+
 STATIC_URL = "/static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
+
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+
+# --------------------------------------------------
+# EMAIL CONFIGURATION
+# --------------------------------------------------
 
 EMAIL_BACKEND = os.environ.get(
     "EMAIL_BACKEND",
@@ -142,29 +218,50 @@ EMAIL_BACKEND = os.environ.get(
         else "django.core.mail.backends.smtp.EmailBackend"
     ),
 )
+
 EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
 EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
-EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "True").lower() in {
-    "true",
-    "1",
-    "yes",
-}
+
+EMAIL_USE_TLS = os.environ.get(
+    "EMAIL_USE_TLS", "True"
+).lower() in {"true", "1", "yes"}
+
 EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
 EMAIL_TIMEOUT = int(os.environ.get("EMAIL_TIMEOUT", "10"))
+
 DEFAULT_FROM_EMAIL = os.environ.get(
-    "DEFAULT_FROM_EMAIL", "Jan Seva Health Care <no-reply@localhost>"
+    "DEFAULT_FROM_EMAIL",
+    "Jan Seva Health Care <no-reply@localhost>"
 )
+
+
+# --------------------------------------------------
+# DEFAULT PRIMARY KEY
+# --------------------------------------------------
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+
+# --------------------------------------------------
+# APPOINTMENT SETTINGS
+# --------------------------------------------------
+
 APPOINTMENT_DEFAULT_SLOT_DURATION_MINUTES = int(
-    os.environ.get("APPOINTMENT_DEFAULT_SLOT_DURATION_MINUTES", "30")
+    os.environ.get(
+        "APPOINTMENT_DEFAULT_SLOT_DURATION_MINUTES", "30"
+    )
 )
+
 if not 5 <= APPOINTMENT_DEFAULT_SLOT_DURATION_MINUTES <= 240:
     raise ValueError(
         "APPOINTMENT_DEFAULT_SLOT_DURATION_MINUTES must be between 5 and 240."
     )
+
+
+# --------------------------------------------------
+# PRODUCTION SECURITY
+# --------------------------------------------------
 
 if not DEBUG:
     SECURE_CONTENT_TYPE_NOSNIFF = True
